@@ -1,0 +1,194 @@
+.dashboard {
+  &__alert {
+    margin-bottom: $space-4;
+  }
+
+  &__gap {
+    height: $space-4;
+  }
+
+  &__pad {
+    padding: 0 $space-4 $space-4;
+  }
+
+  &__grid {
+    display: grid;
+    gap: $space-4;
+    margin-top: $space-5;
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'roster'
+      'balances'
+      'activity'
+      'work'
+      'pay'
+      'quick';
+
+    @include up($bp-lg) {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      grid-template-areas:
+        'roster activity'
+        'roster balances'
+        'work pay'
+        'quick quick';
+    }
+  }
+
+  &__roster { grid-area: roster; align-self: start; }
+  &__activity { grid-area: activity; }
+  &__balances { grid-area: balances; }
+  &__recent-work { grid-area: work; }
+  &__recent-pay { grid-area: pay; }
+  &__quick { grid-area: quick; }
+
+  kbd {
+    font-family: $font-mono;
+    font-size: 0.75rem;
+    padding: 1px 5px;
+    border: 1px solid $c-divider;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: $c-subtle;
+  }
+}
+
+.roster {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 $space-2;
+
+  &__item {
+    display: grid;
+    grid-template-columns: 24px 1fr auto auto;
+    align-items: center;
+    gap: $space-3;
+    padding: 6px $space-4;
+    border-top: 1px solid $c-divider;
+
+    &:first-child {
+      border-top: 0;
+    }
+  }
+
+  &__state {
+    display: grid;
+    place-items: center;
+  }
+
+  &__item--present &__state {
+    color: var(--mui-palette-success-main);
+  }
+
+  &__item--draft &__state {
+    color: var(--mui-palette-warning-main);
+  }
+
+  &__empty {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px dashed $c-text-2;
+    opacity: 0.6;
+  }
+
+  &__name {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 36px;
+    justify-content: center;
+
+    span {
+      font-size: 0.875rem;
+      font-weight: 500;
+      @include truncate;
+    }
+
+    small {
+      font-size: 0.75rem;
+      color: $c-text-2;
+      @include truncate;
+    }
+
+    &:hover span {
+      color: $c-primary;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $c-primary;
+      border-radius: 4px;
+    }
+  }
+
+  &__status {
+    font-size: 0.75rem;
+    color: $c-text-2;
+
+    @include down($bp-sm) {
+      display: none;
+    }
+  }
+}
+
+.list-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 $space-2;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: 8px $space-4;
+    border-top: 1px solid $c-divider;
+    font-size: 0.875rem;
+
+    &:first-child {
+      border-top: 0;
+    }
+  }
+
+  &__main {
+    all: unset;
+    cursor: pointer;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 36px;
+    justify-content: center;
+
+    &:hover .list-rows__title {
+      color: $c-primary;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $c-primary;
+      border-radius: 4px;
+    }
+  }
+
+  &__title {
+    font-weight: 500;
+    @include truncate;
+  }
+
+  &__sub {
+    font-size: 0.75rem;
+    color: $c-text-2;
+    @include truncate;
+  }
+}
+
+.quick-actions {
+  display: grid;
+  gap: $space-2;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+
+  .MuiButton-root {
+    justify-content: flex-start;
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,54 @@
+.form-dialog {
+  &__form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+
+  &__title {
+    display: flex !important;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-3;
+  }
+
+  &__subtitle {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: $c-text-2;
+    margin-top: 2px;
+  }
+
+  &__progress {
+    height: 2px !important;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+  }
+
+  &__actions {
+    padding: $space-3 $space-5 !important;
+    flex-wrap: wrap;
+    gap: $space-2;
+
+    > :not(style) ~ :not(style) {
+      margin-left: 0 !important;
+    }
+
+    @include down($bp-sm) {
+      padding-bottom: calc(#{$space-3} + env(safe-area-inset-bottom)) !important;
+    }
+  }
+
+  &__extra {
+    margin-right: auto;
+    display: flex;
+    gap: $space-2;
+    align-items: center;
+  }
+}

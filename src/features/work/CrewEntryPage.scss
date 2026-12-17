@@ -1,0 +1,100 @@
+.crew-page {
+  &__layout {
+    display: grid;
+    gap: $space-4;
+    grid-template-columns: 1fr;
+
+    @include up($bp-lg) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  &__date {
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+  }
+
+  &__chips {
+    display: flex;
+    gap: $space-1;
+  }
+
+  &__default {
+    display: flex;
+    gap: $space-2;
+    align-items: flex-start;
+    padding: 0 $space-4 $space-3;
+  }
+
+  &__footer {
+    position: sticky;
+    bottom: 0;
+    z-index: $z-sticky;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+    margin-top: $space-4;
+    padding: $space-3 $space-4;
+    @include surface;
+    box-shadow: 0 -4px 16px rgb(0 0 0 / 0.06);
+
+    @include down($bp-md) {
+      bottom: calc(#{$bottomnav-height} + env(safe-area-inset-bottom) + #{$space-2});
+    }
+  }
+
+  &__footer-actions {
+    display: flex;
+    gap: $space-2;
+  }
+}
+
+.crew-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+    padding: 4px $space-4;
+    border-top: 1px solid $c-divider;
+    transition: background-color 150ms ease;
+
+    &.is-checked {
+      background: color-mix(in srgb, var(--mui-palette-primary-main) 6%, transparent);
+    }
+  }
+
+  &__who {
+    margin: 0 !important;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    display: flex;
+    flex-direction: column;
+
+    span {
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    small {
+      font-size: 0.75rem;
+      color: $c-text-2;
+    }
+  }
+
+  &__amount {
+    width: 150px !important;
+    flex-shrink: 0;
+  }
+}

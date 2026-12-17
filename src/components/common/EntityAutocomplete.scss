@@ -1,0 +1,27 @@
+.entity-option {
+  display: flex !important;
+  justify-content: space-between !important;
+  gap: $space-3;
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: 0.875rem;
+  }
+
+  &__secondary {
+    font-size: 0.75rem;
+    color: $c-text-2;
+  }
+
+  &__trailing {
+    font-size: 0.75rem;
+    color: $c-text-2;
+    white-space: nowrap;
+    @include tabular;
+  }
+}

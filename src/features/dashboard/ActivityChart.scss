@@ -1,0 +1,161 @@
+.activity-chart {
+  --series: var(--mui-palette-tp-chart);
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    margin-bottom: $space-3;
+
+    .MuiToggleButton-root {
+      padding: 2px 10px;
+      font-size: 0.75rem;
+      text-transform: none;
+      font-weight: 600;
+    }
+  }
+
+  &__caption {
+    font-size: 0.8125rem;
+    color: $c-text-2;
+  }
+
+  &__plot {
+    position: relative;
+    padding-left: 24px;
+  }
+
+  &__grid {
+    position: absolute;
+    left: 24px;
+    right: 0;
+    top: 0;
+  }
+
+  &__gridline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid $c-divider;
+
+    span {
+      position: absolute;
+      left: -24px;
+      top: -8px;
+      width: 18px;
+      text-align: right;
+      font-size: 0.6875rem;
+      color: $c-text-2;
+    }
+  }
+
+  &__bars {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  &__slot {
+    position: relative;
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    cursor: default;
+    outline-offset: 0;
+    border-radius: 4px;
+
+    &.is-hover {
+      background: $c-hover;
+    }
+  }
+
+  &__bar {
+    width: 100%;
+    background: var(--series);
+    border-radius: 4px 4px 0 0;
+    transition: height 200ms ease;
+  }
+
+  &__label {
+    position: absolute;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $c-text;
+  }
+
+  &__tick {
+    position: absolute;
+    bottom: -22px;
+    font-size: 0.6875rem;
+    color: $c-text-2;
+
+    &.is-weekend {
+      opacity: 0.6;
+    }
+
+    &.is-today {
+      color: $c-text;
+      font-weight: 600;
+    }
+  }
+
+  &__tooltip {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 120px;
+    padding: $space-2 $space-3;
+    border-radius: $radius-sm;
+    background: $c-paper;
+    border: 1px solid $c-divider;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+    font-size: 0.75rem;
+    color: $c-text;
+    pointer-events: none;
+    white-space: nowrap;
+    @include tabular;
+
+    &.is-left {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+  }
+
+  &__table {
+    max-height: 200px;
+    overflow-y: auto;
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+    }
+
+    th,
+    td {
+      padding: 6px 4px;
+      border-bottom: 1px solid $c-divider;
+      text-align: left;
+    }
+
+    th {
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: $c-text-2;
+    }
+
+    .num {
+      text-align: right;
+    }
+  }
+}

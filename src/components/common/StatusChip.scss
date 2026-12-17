@@ -1,0 +1,31 @@
+.status-chip {
+  --chip-c: #{$c-text-2};
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--chip-c);
+  background: color-mix(in srgb, var(--chip-c) 12%, transparent);
+
+  &__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &--success { --chip-c: var(--mui-palette-success-main); }
+  &--warning { --chip-c: var(--mui-palette-warning-main); }
+  &--info { --chip-c: var(--mui-palette-info-main); }
+  &--error { --chip-c: var(--mui-palette-error-main); }
+  &--neutral { --chip-c: #{$c-text-2}; }
+
+  &--struck {
+    text-decoration: line-through;
+  }
+}

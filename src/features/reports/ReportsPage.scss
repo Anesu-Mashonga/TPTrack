@@ -1,0 +1,136 @@
+.reports {
+  &__layout {
+    display: grid;
+    gap: $space-5;
+    grid-template-columns: 1fr;
+
+    @include up($bp-md) {
+      grid-template-columns: 230px minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  &__picker {
+    @include surface;
+    position: sticky;
+    top: calc(#{$topbar-height} + #{$space-4});
+    padding: $space-2;
+  }
+
+  &__group {
+    background: transparent !important;
+    line-height: 32px !important;
+    font-size: 0.6875rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__item {
+    &.Mui-selected {
+      background: color-mix(in srgb, var(--mui-palette-primary-main) 11%, transparent) !important;
+      color: $c-primary;
+
+      .MuiListItemText-primary {
+        font-weight: 600;
+      }
+    }
+
+    .MuiListItemText-primary {
+      font-size: 0.8125rem;
+    }
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+    min-width: 0;
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-3;
+  }
+
+  &__title {
+    font-size: 1.25rem !important;
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2 $space-3;
+    align-items: flex-start;
+
+    > .MuiAutocomplete-root,
+    > .MuiTextField-root {
+      width: 200px !important;
+      flex: 1 1 180px;
+      max-width: 260px;
+
+      @include down($bp-sm) {
+        max-width: none;
+      }
+    }
+
+    .MuiOutlinedInput-root {
+      background: $c-paper;
+    }
+  }
+
+  &__toggle .MuiToggleButton-root {
+    text-transform: none;
+    font-weight: 600;
+    min-height: 40px;
+    padding: 4px 12px;
+  }
+
+  &__period {
+    margin-top: -$space-2 !important;
+  }
+
+  &__notes {
+    margin: 0;
+    padding-left: $space-5;
+    font-size: 0.8125rem;
+    color: $c-text-2;
+
+    li + li {
+      margin-top: $space-1;
+    }
+  }
+}
+
+.inline-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $space-2;
+  width: 100%;
+  min-width: 150px;
+
+  &__track {
+    flex: 1;
+    max-width: 120px;
+    height: 8px;
+    border-radius: 0 4px 4px 0;
+    background: transparent;
+  }
+
+  &__fill {
+    display: block;
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+    background: var(--mui-palette-tp-chart);
+  }
+
+  &__value {
+    min-width: 64px;
+    text-align: right;
+    @include tabular;
+  }
+}

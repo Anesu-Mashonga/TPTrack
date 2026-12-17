@@ -1,0 +1,132 @@
+.data-table {
+  @include surface;
+  overflow: hidden;
+  transition: opacity 150ms ease;
+
+  &--refreshing {
+    opacity: 0.7;
+  }
+
+  &--loading {
+    padding: $space-3 0;
+  }
+
+  &__table {
+    .MuiTableCell-root {
+      padding: 8px 12px;
+    }
+
+    .cell-stack__main,
+    .cell-stack__sub {
+      max-width: 260px;
+      @include truncate;
+    }
+
+    .MuiTableCell-sizeSmall {
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+
+    .MuiTableBody-root .MuiTableRow-root:last-of-type .MuiTableCell-root {
+      border-bottom: 0;
+    }
+  }
+
+  &__row--clickable {
+    cursor: pointer;
+  }
+
+  .hide-below-md {
+    @include down($bp-md) {
+      display: none;
+    }
+  }
+
+  .hide-below-lg {
+    @include down($bp-lg) {
+      display: none;
+    }
+  }
+
+  .MuiTablePagination-root {
+    border-top: 1px solid $c-divider;
+  }
+
+  .row--muted {
+    opacity: 0.6;
+  }
+}
+
+.data-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.data-card {
+  display: flex;
+  align-items: flex-start;
+  border-bottom: 1px solid $c-divider;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  > .MuiCheckbox-root {
+    margin: 10px 0 0 4px;
+  }
+
+  &__button {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: $space-3;
+    flex: 1;
+    min-width: 0;
+    padding: $space-3 $space-4 !important;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    min-height: 56px;
+  }
+
+  &__main {
+    min-width: 0;
+    flex: 1;
+  }
+
+  &__title {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    @include truncate;
+  }
+
+  &__subtitle {
+    font-size: 0.8125rem;
+    color: $c-text-2;
+    @include truncate;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px $space-3;
+    margin-top: $space-1;
+    font-size: 0.75rem;
+    color: $c-text-2;
+  }
+
+  &__end {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: $space-1;
+    text-align: right;
+    font-size: 0.875rem;
+    flex-shrink: 0;
+  }
+
+  &.row--muted {
+    opacity: 0.6;
+  }
+}

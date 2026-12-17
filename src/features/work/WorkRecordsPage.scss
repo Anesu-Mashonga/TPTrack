@@ -1,0 +1,39 @@
+.work-page {
+  &__tabs {
+    margin-bottom: $space-4;
+    border-bottom: 1px solid $c-divider;
+  }
+
+  &__totals {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2 $space-5;
+    margin-bottom: $space-3;
+    font-size: 0.875rem;
+    color: $c-text-2;
+
+    strong {
+      color: $c-text;
+      font-weight: 600;
+    }
+  }
+
+  &__bulk {
+    margin-left: auto !important;
+  }
+
+  &__summary-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-3;
+    margin-bottom: $space-3;
+
+    .MuiToggleButton-root {
+      text-transform: none;
+      font-weight: 600;
+      padding: 4px 14px;
+    }
+  }
+}

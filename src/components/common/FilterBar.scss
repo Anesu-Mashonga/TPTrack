@@ -1,0 +1,60 @@
+.filter-bar {
+  margin-bottom: $space-4;
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2 $space-3;
+  }
+
+  &__search {
+    flex: 1 1 220px;
+    max-width: 340px;
+
+    @include down($bp-md) {
+      max-width: none;
+    }
+
+    .MuiOutlinedInput-root {
+      background: $c-paper;
+    }
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2 $space-3;
+    align-items: center;
+
+    > * {
+      min-width: 160px;
+      width: auto !important;
+    }
+
+    .MuiOutlinedInput-root {
+      background: $c-paper;
+    }
+  }
+
+  &__trailing {
+    margin-left: auto;
+    display: flex;
+    gap: $space-2;
+  }
+
+  &__toggle {
+    border: 1px solid $c-divider !important;
+    background: $c-paper !important;
+  }
+
+  &__mobile-filters {
+    display: grid;
+    gap: $space-3;
+    padding-top: $space-3;
+
+    .MuiOutlinedInput-root {
+      background: $c-paper;
+    }
+  }
+}

@@ -1,0 +1,63 @@
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-3 $space-4;
+  margin-bottom: $space-5;
+
+  &__main {
+    display: flex;
+    gap: $space-2;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  &__back {
+    margin-top: 2px;
+  }
+
+  &__titles {
+    min-width: 0;
+  }
+
+  &__eyebrow {
+    font-family: $font-mono;
+    font-size: 0.75rem;
+    color: $c-text-2;
+    margin-bottom: 2px;
+  }
+
+  &__title {
+    @include down($bp-sm) {
+      font-size: 1.375rem !important;
+    }
+  }
+
+  &__subtitle {
+    color: $c-text-2;
+    margin-top: 2px !important;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+    margin-top: $space-2;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+    align-items: center;
+
+    @include down($bp-sm) {
+      width: 100%;
+
+      > .MuiButton-root {
+        flex: 1 1 auto;
+      }
+    }
+  }
+}

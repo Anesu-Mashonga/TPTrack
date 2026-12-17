@@ -1,0 +1,60 @@
+.payment-detail {
+  &__summary {
+    display: grid;
+    gap: $space-4;
+    grid-template-columns: 1fr;
+
+    @include up($bp-sm) {
+      grid-template-columns: 200px 1fr;
+    }
+  }
+
+  &__amount {
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin-bottom: $space-2;
+  }
+
+  &__table {
+    overflow-x: auto;
+    border: 1px solid $c-divider;
+    border-radius: $radius;
+  }
+}
+
+.alloc-editor {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+
+  &__table {
+    overflow-x: auto;
+    border: 1px solid $c-divider;
+    border-radius: $radius;
+    max-height: 380px;
+  }
+
+  &__desc {
+    max-width: 280px;
+    @include truncate;
+  }
+
+  &__total {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: $space-2;
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    &.is-error {
+      color: var(--mui-palette-error-main);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: $space-2;
+  }
+}

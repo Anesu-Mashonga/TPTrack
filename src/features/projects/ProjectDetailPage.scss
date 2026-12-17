@@ -1,0 +1,18 @@
+.project-detail {
+  &__body {
+    display: grid;
+    gap: $space-4;
+    margin-top: $space-5;
+    grid-template-columns: 1fr;
+
+    @include up($bp-lg) {
+      grid-template-columns: 320px minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  &__tabs {
+    margin-bottom: $space-3;
+    border-bottom: 1px solid $c-divider;
+  }
+}

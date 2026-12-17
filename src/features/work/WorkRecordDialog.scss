@@ -1,0 +1,51 @@
+.work-dialog {
+  &__fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  &__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  &__date {
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+  }
+
+  &__chips {
+    display: flex;
+    gap: $space-1;
+  }
+
+  &__history {
+    border-top: 1px solid $c-divider;
+    padding-top: $space-2;
+  }
+
+  &__history-body {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    padding-top: $space-2;
+  }
+
+  &__allocs {
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+  }
+
+  &__alloc {
+    display: flex;
+    gap: $space-3;
+    font-size: 0.875rem;
+    align-items: baseline;
+  }
+}

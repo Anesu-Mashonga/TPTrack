@@ -1,0 +1,124 @@
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  background: $c-bg;
+
+  &__sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: $sidebar-width;
+    flex-shrink: 0;
+    border-right: 1px solid $c-divider;
+    overflow-y: auto;
+  }
+
+  &__drawer {
+    width: 280px;
+  }
+
+  &__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__content {
+    flex: 1;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: $space-5 $space-6 $space-7;
+    box-sizing: border-box;
+
+    @include down($bp-md) {
+      padding: $space-4 $space-4 calc(#{$bottomnav-height} + #{$space-7} + env(safe-area-inset-bottom));
+    }
+  }
+
+  &__bottomnav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: $z-nav;
+    height: calc(#{$bottomnav-height} + env(safe-area-inset-bottom)) !important;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid $c-divider;
+    background: $c-paper !important;
+
+    .MuiBottomNavigationAction-root {
+      min-width: 0;
+      padding: 6px 4px;
+      color: $c-text-2;
+
+      &.Mui-selected {
+        color: $c-primary;
+      }
+    }
+
+    .MuiBottomNavigationAction-label {
+      font-size: 0.6875rem !important;
+      font-weight: 600;
+    }
+  }
+
+  &__fab {
+    position: fixed;
+    right: $space-4;
+    bottom: calc(#{$bottomnav-height} + #{$space-4} + env(safe-area-inset-bottom));
+    z-index: $z-nav + 1;
+
+    .MuiSpeedDialAction-staticTooltipLabel {
+      white-space: nowrap;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+  }
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: $z-sticky;
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  height: $topbar-height;
+  padding: 0 $space-6;
+  background: color-mix(in srgb, var(--mui-palette-background-default) 92%, transparent);
+  backdrop-filter: saturate(140%) blur(6px);
+  border-bottom: 1px solid $c-divider;
+
+  @include down($bp-md) {
+    padding: 0 $space-2 0 $space-3;
+    padding-top: env(safe-area-inset-top);
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    font-weight: 700;
+  }
+
+  &__spacer {
+    flex: 1;
+  }
+
+  &__avatar {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 0.8125rem !important;
+    font-weight: 600;
+    background: $c-primary !important;
+    color: var(--mui-palette-primary-contrastText) !important;
+  }
+
+  &__user {
+    padding: $space-2 $space-4 $space-3;
+    display: flex;
+    flex-direction: column;
+  }
+}

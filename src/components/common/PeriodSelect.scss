@@ -1,0 +1,21 @@
+.period-select {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  align-items: flex-start;
+
+  &__preset {
+    min-width: 170px;
+    width: auto !important;
+    flex: 1 1 170px;
+  }
+
+  &__date {
+    width: 160px !important;
+    flex: 1 1 140px;
+  }
+
+  .MuiOutlinedInput-root {
+    background: $c-paper;
+  }
+}

@@ -1,0 +1,41 @@
+.audit-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  &__item {
+    display: grid;
+    grid-template-columns: 16px 1fr;
+    gap: $space-2;
+    padding-bottom: $space-3;
+    position: relative;
+
+    &:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 14px;
+      bottom: 0;
+      width: 1px;
+      background: $c-divider;
+    }
+  }
+
+  &__dot {
+    width: 9px;
+    height: 9px;
+    margin-top: 6px;
+    border-radius: 50%;
+    border: 2px solid $c-primary;
+    background: $c-paper;
+  }
+
+  &__summary {
+    font-size: 0.875rem;
+  }
+
+  &__meta {
+    font-size: 0.75rem;
+    color: $c-text-2;
+  }
+}

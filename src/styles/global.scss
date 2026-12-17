@@ -1,0 +1,163 @@
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+// Figures line up in tables and stat cards.
+.num,
+.MuiTableCell-root {
+  @include tabular;
+}
+
+a {
+  color: $c-primary;
+  text-decoration: none;
+  text-underline-offset: 2px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.mono {
+  white-space: nowrap;
+  font-family: $font-mono;
+  font-size: 0.85em;
+  letter-spacing: -0.01em;
+}
+
+.text-muted {
+  color: $c-text-2;
+}
+
+// Keyboard focus is always visible; mouse focus stays quiet.
+:focus-visible {
+  outline: 2px solid $c-primary;
+  outline-offset: 2px;
+}
+
+.MuiButtonBase-root:focus-visible {
+  outline: 2px solid $c-primary;
+  outline-offset: 2px;
+}
+
+// Prevent iOS from zooming into inputs.
+@include down($bp-sm) {
+  .MuiInputBase-input {
+    font-size: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// Shared layout helpers.
+.stack-gap {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.form-grid {
+  display: grid;
+  gap: $space-4;
+  grid-template-columns: 1fr;
+
+  @include up($bp-sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .span-2 {
+    @include up($bp-sm) {
+      grid-column: span 2;
+    }
+  }
+}
+
+.form-section-title {
+  margin: $space-2 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: $c-text-2;
+}
+
+.detail-list {
+  display: grid;
+  grid-template-columns: minmax(120px, 40%) 1fr;
+  gap: $space-2 $space-4;
+  margin: 0;
+
+  dt {
+    color: $c-text-2;
+    font-size: 0.875rem;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.875rem;
+    word-break: break-word;
+  }
+}
+
+.money--owed {
+  color: var(--mui-palette-warning-main);
+  font-weight: 600;
+}
+
+.money--muted {
+  color: $c-text-2;
+}
+
+.money--strike {
+  text-decoration: line-through;
+  color: $c-text-2;
+}
+
+// Two-line table cells.
+.cell-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  &__main {
+    font-weight: 500;
+  }
+
+  &__sub {
+    font-size: 0.75rem;
+    color: $c-text-2;
+  }
+}
+
+.cell-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 280px;
+}

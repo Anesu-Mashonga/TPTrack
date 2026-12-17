@@ -1,0 +1,92 @@
+.stat-grid {
+  display: grid;
+  gap: $space-3;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @include up($bp-md) {
+    gap: $space-4;
+  }
+
+  &--3 {
+    @include up($bp-md) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  &--4 {
+    @include up($bp-lg) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  &--5 {
+    @include up($bp-md) {
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    }
+  }
+}
+
+.stat-card {
+  @include surface;
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  text-align: left;
+  gap: $space-1;
+  padding: $space-4;
+  min-height: 104px;
+  width: 100%;
+  position: relative;
+  font: inherit;
+  color: inherit;
+  transition: border-color 150ms ease, background-color 150ms ease;
+
+  &--clickable {
+    cursor: pointer;
+
+    &:hover {
+      border-color: $c-primary;
+    }
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+  }
+
+  &__label {
+    font-size: 0.8125rem;
+    color: $c-text-2;
+    font-weight: 500;
+  }
+
+  &__icon {
+    color: $c-text-2;
+  }
+
+  &__value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+
+    @include down($bp-sm) {
+      font-size: 1.25rem;
+    }
+  }
+
+  &__hint {
+    font-size: 0.75rem;
+    color: $c-text-2;
+  }
+
+  // Tone is a thin leading rule, not a fill — calm and readable.
+  &--primary { box-shadow: inset 3px 0 0 $c-primary; }
+  &--warning { box-shadow: inset 3px 0 0 var(--mui-palette-warning-main); }
+  &--success { box-shadow: inset 3px 0 0 var(--mui-palette-success-main); }
+  &--accent { box-shadow: inset 3px 0 0 $c-accent; }
+}

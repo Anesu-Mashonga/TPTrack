@@ -1,0 +1,56 @@
+.settings {
+  &__tabs {
+    margin-bottom: $space-5;
+    border-bottom: 1px solid $c-divider;
+  }
+
+  &__body {
+    max-width: 820px;
+  }
+
+  &__stack {
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+  }
+
+  &__fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  &__actions {
+    position: sticky;
+    bottom: $space-4;
+    display: flex;
+    justify-content: flex-end;
+    gap: $space-2;
+    padding: $space-3;
+    @include surface;
+
+    @include down($bp-md) {
+      bottom: calc(#{$bottomnav-height} + env(safe-area-inset-bottom) + #{$space-2});
+    }
+  }
+
+  &__password {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    max-width: 380px;
+  }
+
+  &__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+
+  &__mode .MuiToggleButton-root {
+    text-transform: none;
+    font-weight: 600;
+    padding: 6px 16px;
+  }
+}

@@ -1,0 +1,28 @@
+.audit-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: $c-text-2;
+}
+
+.audit-diff {
+  overflow-x: auto;
+
+  pre {
+    margin: 0;
+    font-family: $font-mono;
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-width: 320px;
+  }
+
+  &__before {
+    background: color-mix(in srgb, var(--mui-palette-error-main) 6%, transparent);
+  }
+
+  &__after {
+    background: color-mix(in srgb, var(--mui-palette-success-main) 6%, transparent);
+  }
+}
