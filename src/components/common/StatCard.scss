@@ -28,33 +28,27 @@
 
 .stat-card {
   @include surface;
+  position: relative;
   display: flex !important;
   flex-direction: column;
   align-items: stretch !important;
   justify-content: flex-start !important;
   text-align: left;
   gap: $space-1;
-  padding: $space-4;
-  min-height: 104px;
+  padding: $space-4 $space-5 $space-4 $space-4;
+  min-height: 92px;
   width: 100%;
-  position: relative;
+  box-sizing: border-box;
   font: inherit;
   color: inherit;
-  transition: border-color 150ms ease, background-color 150ms ease;
 
   &--clickable {
-    cursor: pointer;
+    @include pressable;
 
-    &:hover {
-      border-color: $c-primary;
+    &:hover .stat-card__go {
+      transform: translateX(2px);
+      color: $c-text;
     }
-  }
-
-  &__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: $space-2;
   }
 
   &__label {
@@ -63,19 +57,15 @@
     font-weight: 500;
   }
 
-  &__icon {
-    color: $c-text-2;
-  }
-
   &__value {
-    font-size: 1.5rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: 1.25;
+    font-size: 1.625rem;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
     overflow-wrap: anywhere;
 
     @include down($bp-sm) {
-      font-size: 1.25rem;
+      font-size: 1.3125rem;
     }
   }
 
@@ -84,9 +74,37 @@
     color: $c-text-2;
   }
 
-  // Tone is a thin leading rule, not a fill — calm and readable.
-  &--primary { box-shadow: inset 3px 0 0 $c-primary; }
-  &--warning { box-shadow: inset 3px 0 0 var(--mui-palette-warning-main); }
-  &--success { box-shadow: inset 3px 0 0 var(--mui-palette-success-main); }
-  &--accent { box-shadow: inset 3px 0 0 $c-accent; }
+  &__go {
+    position: absolute;
+    top: $space-4;
+    right: $space-3;
+    color: $c-text-2;
+    transition: transform 160ms $ease-out, color 150ms ease;
+  }
+
+  &--owed &__value,
+  &--warning &__value {
+    color: $c-owed;
+  }
+
+  &--success &__value {
+    color: var(--mui-palette-success-main);
+  }
+
+  &--ink,
+  &--primary {
+    background: $c-ink;
+    color: $c-ink-text;
+    box-shadow: none;
+
+    .stat-card__label,
+    .stat-card__hint,
+    .stat-card__go {
+      color: $c-ink-muted;
+    }
+
+    .stat-card__value {
+      color: $c-lime;
+    }
+  }
 }

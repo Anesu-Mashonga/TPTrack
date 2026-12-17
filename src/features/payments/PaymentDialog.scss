@@ -1,27 +1,46 @@
 .payment-dialog {
+  // What is owed, on the ink surface: the figure the payer needs before typing an amount.
   &__balance {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: $space-3;
-    padding: $space-3 $space-4;
-    border-radius: $radius;
-    background: $c-subtle;
+    padding: $space-4;
+    border-radius: $radius-lg;
+    background: $c-ink;
+    color: $c-ink-text;
+
+    .MuiButton-root {
+      flex-shrink: 0;
+      white-space: nowrap;
+      border: 0;
+      border-radius: $radius-pill;
+      background: $c-lime;
+      color: #14171c;
+      min-height: 36px;
+      padding-inline: 14px;
+    }
   }
 
   &__balance-label {
     font-size: 0.75rem;
-    color: $c-text-2;
+    color: $c-ink-muted;
   }
 
   &__balance-value {
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-size: 1.5rem;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    color: $c-lime;
+
+    .money--owed {
+      color: inherit;
+    }
   }
 
   &__balance-sub {
     font-size: 0.75rem;
-    color: $c-text-2;
+    color: $c-ink-muted;
   }
 
   &__methods {

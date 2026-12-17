@@ -1,12 +1,18 @@
+import { forwardRef } from 'react';
 import {
-  Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, LinearProgress,
+  Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, LinearProgress, Slide,
 } from '@mui/material';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { useIsPhone } from '@/hooks/useMediaQuery';
 import './FormDialog.scss';
 
+const SlideUp = forwardRef(function SlideUp(props, ref) {
+  return <Slide direction="up" ref={ref} {...props} />;
+});
+
 /**
- * Responsive form dialog: full screen on phones, sticky actions, Enter submits.
+ * Responsive form dialog: a full-height sheet that slides up on phones with the actions
+ * pinned in the thumb zone; a centred dialog on larger screens. Enter submits.
  * Pass `onSubmit` to wrap content in a <form>.
  */
 export default function FormDialog({
@@ -22,21 +28,21 @@ export default function FormDialog({
   const body = (
     <>
       <DialogTitle className="form-dialog__title">
-        <span>
+        <span className="form-dialog__heading">
           {title}
           {subtitle && <span className="form-dialog__subtitle">{subtitle}</span>}
         </span>
-        <IconButton aria-label="Close" onClick={onClose} disabled={pending} size="small"><CloseRoundedIcon /></IconButton>
+        <IconButton aria-label="Close" onClick={onClose} disabled={pending} className="form-dialog__close"><CloseRoundedIcon fontSize="small" /></IconButton>
       </DialogTitle>
-      {pending && <LinearProgress className="form-dialog__progress" />}
-      <DialogContent dividers className="form-dialog__content">{children}</DialogContent>
+      {pending && <LinearProgress className="form-dialog__progress" color="secondary" />}
+      <DialogContent className="form-dialog__content">{children}</DialogContent>
       {!hideActions && (
         <DialogActions className="form-dialog__actions">
           {extraActions && <div className="form-dialog__extra">{extraActions}</div>}
-          <Button onClick={onClose} color="inherit" disabled={pending}>Cancel</Button>
+          {!phone && <Button onClick={onClose} disabled={pending}>Cancel</Button>}
           {secondaryAction}
           {onSubmit && (
-            <Button type="submit" variant="contained" disabled={pending || submitDisabled}>
+            <Button type="submit" variant="contained" disabled={pending || submitDisabled} className="form-dialog__submit">
               {submitLabel}
             </Button>
           )}
@@ -45,7 +51,15 @@ export default function FormDialog({
     </>
   );
   return (
-    <Dialog open={open} onClose={handleClose} fullScreen={phone} fullWidth maxWidth={maxWidth} className="form-dialog">
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      fullScreen={phone}
+      fullWidth
+      maxWidth={maxWidth}
+      className={`form-dialog${phone ? ' form-dialog--phone' : ''}`}
+      slots={phone ? { transition: SlideUp } : undefined}
+    >
       {onSubmit ? (
         <form
           noValidate

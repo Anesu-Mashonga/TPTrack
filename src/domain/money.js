@@ -54,7 +54,7 @@ export function minorToInput(minor, currency = 'USD') {
 }
 
 export function formatMoney(minor, currency = 'USD', { locale, compact = false } = {}) {
-  if (!Number.isFinite(minor)) return '—';
+  if (!Number.isFinite(minor)) return '-';
   const digits = currencyDigits(currency);
   const amount = minor / 10 ** digits;
   try {

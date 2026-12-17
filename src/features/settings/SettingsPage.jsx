@@ -149,7 +149,7 @@ function AccountSettings() {
           <dt>Name</dt><dd>{user.name}</dd>
           <dt>Email</dt><dd>{user.email}</dd>
           <dt>Role</dt><dd><StatusChip status={user.role} /></dd>
-          <dt>Last sign-in</dt><dd>{user.lastLoginAt ? formatDateTime(user.lastLoginAt) : '—'}</dd>
+          <dt>Last sign-in</dt><dd>{user.lastLoginAt ? formatDateTime(user.lastLoginAt) : '-'}</dd>
         </dl>
       </SectionCard>
       <SectionCard title="Change password" subtitle="At least 8 characters with a letter and a number.">
@@ -344,7 +344,7 @@ export default function SettingsPage() {
   return (
     <div className="settings">
       <PageHeader title="Settings" subtitle="Business details, preferences, your account and data." />
-      <Tabs value={tab} onChange={(_, v) => setParams({ tab: v }, { replace: true })} variant="scrollable" allowScrollButtonsMobile className="settings__tabs">
+      <Tabs value={tab} onChange={(_, v) => setParams({ tab: v }, { replace: true })} variant="scrollable" scrollButtons={false} className="settings__tabs">
         {tabs.map((t) => <Tab key={t.value} value={t.value} label={t.label} />)}
       </Tabs>
       {!can('settings:write') && tab === 'business' && (

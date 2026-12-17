@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  Button, ButtonGroup, List, ListItemButton, ListItemText, ListSubheader, MenuItem, TextField, ToggleButton,
+  Button, ButtonBase, List, ListItemButton, ListItemText, ListSubheader, ToggleButton,
   ToggleButtonGroup, Typography,
 } from '@mui/material';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
 import { reportsApi, projectsApi } from '@/api';
 import PageHeader from '@/components/common/PageHeader';
+import FilterBar from '@/components/common/FilterBar';
+import BottomSheet from '@/components/common/BottomSheet';
+import UnfoldMoreRoundedIcon from '@mui/icons-material/UnfoldMoreRounded';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import PeriodSelect from '@/components/common/PeriodSelect';
 import SelectField from '@/components/common/SelectField';
 import EntityAutocomplete from '@/components/common/EntityAutocomplete';
@@ -59,6 +63,7 @@ export default function ReportsPage() {
   ], [projectsQ.data]);
 
   const reportId = params.get('report') || 'employee-summary';
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [period, setPeriod] = usePeriod('reports');
   const [filters, setFilters] = useState(() => ({
     ...DEFAULT_FILTERS,
@@ -103,7 +108,7 @@ export default function ReportsPage() {
     if (!has('period') || r?.asOfToday) return `As of ${fmt.formatDate(new Date().toISOString())}`;
     if (!period.from && !period.to) return 'All time';
     const preset = PERIOD_PRESETS.find((p) => p.value === period.preset);
-    const range = `${period.from ? fmt.formatDate(period.from) : 'start'} – ${period.to ? fmt.formatDate(period.to) : 'today'}`;
+    const range = `${period.from ? fmt.formatDate(period.from) : 'start'} to ${period.to ? fmt.formatDate(period.to) : 'today'}`;
     return preset && preset.value !== 'custom' ? `${preset.label} (${range})` : range;
   })();
 
@@ -148,7 +153,7 @@ export default function ReportsPage() {
       mobileLabel: c.type === 'number' ? c.label : undefined,
       render: (row) => {
         const v = row[c.id];
-        if (c.type === 'status') return v ? <StatusChip status={v} tone={reportId.startsWith('project') ? 'project' : undefined} /> : '—';
+        if (c.type === 'status') return v ? <StatusChip status={v} tone={reportId.startsWith('project') ? 'project' : undefined} /> : '-';
         if (c.type === 'id') return <span className="mono">{v}</span>;
         const text = formatCell(c.type, v, cellFmt);
         if (c.bar && !mobile) return <InlineBar value={v || 0} max={maxes[c.id]}>{text}</InlineBar>;
@@ -162,6 +167,12 @@ export default function ReportsPage() {
   if (!options.data) return <LoadingScreen />;
 
   const groups = [...new Set(catalogue.map((c) => c.group))];
+  const exportButtons = (
+    <div className="reports__exports">
+      <Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} disabled={!r || exporting || !r.rows.length} onClick={() => doExport('csv')}>CSV</Button>
+      <Button variant="outlined" startIcon={<PictureAsPdfOutlinedIcon />} disabled={!r || exporting || !r.rows.length} onClick={() => doExport('pdf')}>PDF</Button>
+    </div>
+  );
   const activeFilters = [
     has('employee') && filters.employeeId, has('project') && filters.projectId, has('location') && filters.location,
     has('employmentStatus') && filters.employmentStatus !== 'all', has('workStatus') && filters.workStatus !== 'all',
@@ -174,12 +185,28 @@ export default function ReportsPage() {
 
       <div className="reports__layout">
         {mobile ? (
-          <TextField select label="Report" value={reportId} onChange={(e) => selectReport(e.target.value)} className="reports__picker-mobile">
-            {groups.flatMap((g) => [
-              <ListSubheader key={g}>{g}</ListSubheader>,
-              ...catalogue.filter((c) => c.group === g).map((c) => <MenuItem key={c.id} value={c.id}>{c.title}</MenuItem>),
-            ])}
-          </TextField>
+          <>
+            <ButtonBase className="reports__picker-mobile" onClick={() => setPickerOpen(true)} aria-haspopup="dialog">
+              <span className="reports__picker-text">
+                <span className="reports__picker-group">{def?.group}</span>
+                <span className="reports__picker-title">{def?.title}</span>
+              </span>
+              <UnfoldMoreRoundedIcon />
+            </ButtonBase>
+            <BottomSheet open={pickerOpen} onClose={() => setPickerOpen(false)} title="Choose a report">
+              {groups.map((g) => (
+                <div key={g} className="reports__sheet-group">
+                  <p className="reports__sheet-label">{g}</p>
+                  {catalogue.filter((c) => c.group === g).map((c) => (
+                    <ButtonBase key={c.id} className={`reports__sheet-item${c.id === reportId ? ' is-active' : ''}`} onClick={() => { setPickerOpen(false); selectReport(c.id); }}>
+                      <span>{c.title}</span>
+                      {c.id === reportId && <CheckRoundedIcon fontSize="small" />}
+                    </ButtonBase>
+                  ))}
+                </div>
+              ))}
+            </BottomSheet>
+          </>
         ) : (
           <nav className="reports__picker" aria-label="Reports">
             {groups.map((g) => (
@@ -197,16 +224,17 @@ export default function ReportsPage() {
         <section className="reports__main" aria-live="polite">
           <div className="reports__head">
             <div>
-              <Typography variant="h2" component="h2" className="reports__title">{def?.title}</Typography>
-              <Typography variant="body2" className="text-muted">{def?.description}</Typography>
+              {!mobile && <Typography variant="h2" component="h2" className="reports__title">{def?.title}</Typography>}
+              <Typography variant="body2" className="text-muted reports__description">{def?.description}</Typography>
             </div>
-            <ButtonGroup variant="outlined" disabled={!r || exporting || !r.rows.length}>
-              <Button startIcon={<FileDownloadOutlinedIcon />} onClick={() => doExport('csv')}>CSV</Button>
-              <Button startIcon={<PictureAsPdfOutlinedIcon />} onClick={() => doExport('pdf')}>PDF</Button>
-            </ButtonGroup>
+            {!mobile && exportButtons}
           </div>
 
-          <div className="reports__filters">
+          <FilterBar
+            activeCount={activeFilters}
+            onClear={() => setFilters((f) => ({ ...DEFAULT_FILTERS, granularity: f.granularity }))}
+            trailing={mobile && exportButtons}
+          >
             {has('period') && <PeriodSelect value={period} onChange={setPeriod} />}
             {has('granularity') && (
               <ToggleButtonGroup size="small" exclusive value={filters.granularity} onChange={(_, v) => v && setFilter('granularity', v)} aria-label="Group by" className="reports__toggle">
@@ -224,8 +252,7 @@ export default function ReportsPage() {
             {has('workStatus') && <SelectField label="Record status" options={WORK_STATUSES} allLabel="All statuses" value={filters.workStatus} onChange={(e) => setFilter('workStatus', e.target.value)} />}
             {has('paymentMethod') && <SelectField label="Payment method" options={PAYMENT_METHODS} allLabel="All methods" value={filters.paymentMethod} onChange={(e) => setFilter('paymentMethod', e.target.value)} />}
             {has('paymentStatus') && <SelectField label="Payment status" options={PAYMENT_STATUSES} allLabel="All, incl. voided" value={filters.paymentStatus} onChange={(e) => setFilter('paymentStatus', e.target.value)} />}
-            {activeFilters > 0 && <Button color="inherit" onClick={() => setFilters((f) => ({ ...DEFAULT_FILTERS, granularity: f.granularity }))}>Clear filters</Button>}
-          </div>
+          </FilterBar>
 
           <Typography variant="caption" className="text-muted reports__period" component="p">
             {periodLabel} · {r?.currency ?? fmt.currency}{filterLabels.length ? ` · ${filterLabels.join(' · ')}` : ''}

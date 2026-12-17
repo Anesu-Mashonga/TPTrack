@@ -1,7 +1,7 @@
 // Shared cell formatting for report tables and exports, so screen, CSV and PDF agree.
 
 export function formatCell(type, value, { formatMoney, formatDate, currency }) {
-  if (value === null || value === undefined || value === '') return '—';
+  if (value === null || value === undefined || value === '') return '-';
   switch (type) {
     case 'money':
       return formatMoney(value, currency);

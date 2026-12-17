@@ -1,4 +1,4 @@
-# TPTrack — Employee & Field Workforce Manager
+# TPTrack: Employee & Field Workforce Manager
 
 An installable web app (PWA) for a small land-surveying business. It tracks field workers, their daily
 work and agreed pay, payments made, what is still owed, and reports, for one owner/administrator.
@@ -28,7 +28,8 @@ New sign-ups are read-only until an administrator promotes them (Settings › Us
 ## Stack
 
 React 19 · Vite · MUI 9 (CSS-variables theme with light/dark `colorSchemes`) · SCSS (plain `*.scss`, no
-CSS Modules) · React Router · dayjs · jsPDF (lazy-loaded for PDF export) · vite-plugin-pwa.
+CSS Modules) · Motion (animation) · Geist / Geist Mono (self-hosted fonts) · React Router · dayjs · jsPDF
+(lazy-loaded for PDF export) · vite-plugin-pwa.
 
 ## Project layout
 
@@ -44,7 +45,8 @@ src/
     seed/          demonstration data (every record flagged isSeed: true)
   context/         Auth, settings/formatting, notifications, confirm dialogs, quick actions
   hooks/           useApi (auto-refresh on any data change), useForm, lookups, period
-  components/      layout (shell, sidebar, mobile nav) and reusable UI (DataTable, StatCard…)
+  components/      layout (shell, sidebar, phone tab bar) and reusable UI (DataTable, BottomSheet,
+                   SummaryStrip, SelectionBar, PersonAvatar, CountUp…)
   features/        dashboard, work, employees, projects, payments, reports, audit, settings, auth
   styles/          tokens/mixins (auto-injected) and global styles
   theme/           MUI theme: palette, typography, component defaults
@@ -78,13 +80,34 @@ where they must be enforced. The mock API already rejects invalid writes even wh
 - **Money** is stored as integer minor units with a currency on every record. The operating currency is a
   setting.
 
+## Design
+
+- **Palette: ink and hi-vis lime.** A near-black ink and cool greys carry the interface. One lime, taken
+  from survey vests and staff markings, marks the main action, the active tab and today. No gradients.
+  Colours live in `src/theme/theme.js` (`palette.tp.*`) and are mirrored as SCSS shortcuts in
+  `src/styles/_abstracts.scss`.
+- **Shape rule:** containers 20px, controls 12px, chips, pills and avatars fully round.
+- **Dark mode** has its own tuned values (lime becomes the primary colour), not an automatic inversion.
+  Chart colours were checked for contrast and colour-blind safety in both modes.
+- **Motion** is short and purposeful (the active-tab pill slides, totals count up, sheets spring in) and
+  switches off when the device asks for reduced motion.
+
+## On a phone
+
+- A bottom tab bar: **Home**, **Work**, a raised **+** (record work, crew entry, record payment, add
+  employee, new project), **Pay** and **More** (people, projects, reports, audit log, settings, sign out).
+- Lists become cards grouped by day, with **Show more** instead of page controls. Filters open in a
+  bottom sheet. Forms open full screen with the save buttons pinned within thumb reach.
+- To approve drafts in bulk, tap **Select N drafts** on Daily work, then **Approve**.
+
 ## Data entry shortcuts
 
 - Press **W** anywhere to record work, or **P** to record a payment.
 - The record-work dialog pre-fills the employee's last agreed amount. Picking a project fills the site and
   client. **Save & add another** keeps the shared details.
 - **Crew entry** (`/work/crew`) records a whole crew for one assignment, each person with their own amount.
-- The dashboard's *Today's crew* list shows who still needs recording, with a one-click button per person.
+- The dashboard's *Today on site* card shows the whole crew. Tap someone not yet recorded to record their
+  work; tap **Pay** next to anyone in *Owed to crew* to pay them.
 
 ## Data, backup and demo data
 

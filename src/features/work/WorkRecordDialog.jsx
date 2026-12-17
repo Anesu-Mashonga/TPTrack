@@ -236,7 +236,7 @@ export default function WorkRecordDialog({ open, onClose, recordId, preset }) {
               onChange={onEmployee}
               disabled={readOnly}
               error={Boolean(form.errors.employeeId)}
-              helperText={form.errors.employeeId || (selectedEmp?.workedToday && values.date === todayISO() && !editing ? 'Already has approved work today — adding another record is fine; it still counts as one day.' : undefined)}
+              helperText={form.errors.employeeId || (selectedEmp?.workedToday && values.date === todayISO() && !editing ? 'Already has approved work today. Another record is fine; it still counts as one day.' : undefined)}
             />
           </div>
 
@@ -326,7 +326,7 @@ export default function WorkRecordDialog({ open, onClose, recordId, preset }) {
             <FormControlLabel
               className="span-2"
               control={<Switch checked={values.approve} onChange={(e) => setField('approve', e.target.checked)} />}
-              label={values.approve ? 'Approve now — counts towards attendance and earnings' : 'Save as draft — does not count until approved'}
+              label={values.approve ? 'Approve now (counts towards attendance and earnings)' : 'Save as draft (does not count until approved)'}
             />
           )}
         </div>

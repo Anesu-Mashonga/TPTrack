@@ -43,7 +43,7 @@ export default function ProjectsPage() {
     { id: 'employeeCount', label: 'Employees', align: 'right', hideBelow: 'lg', mobile: 'meta', mobileLabel: 'Employees' },
     { id: 'workdays', label: 'Workdays', align: 'right', mobile: 'meta', mobileLabel: 'Workdays' },
     { id: 'labourCostMinor', label: 'Labour cost', align: 'right', mobile: 'end', render: (p) => <Money minor={p.labourCostMinor} currency={p.currency} /> },
-    { id: 'lastActivity', label: 'Last activity', hideBelow: 'lg', mobile: 'hidden', render: (p) => (p.lastActivity ? formatDate(p.lastActivity) : '—') },
+    { id: 'lastActivity', label: 'Last activity', hideBelow: 'lg', mobile: 'hidden', render: (p) => (p.lastActivity ? formatDate(p.lastActivity) : '-') },
     { id: 'status', label: 'Status', mobile: 'end', render: (p) => <StatusChip status={p.status} tone="project" /> },
   ];
 

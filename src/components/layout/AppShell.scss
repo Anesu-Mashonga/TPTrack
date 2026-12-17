@@ -1,20 +1,15 @@
 .app-shell {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   background: $c-bg;
 
   &__sidebar {
     position: sticky;
     top: 0;
-    height: 100vh;
+    height: 100dvh;
     width: $sidebar-width;
     flex-shrink: 0;
-    border-right: 1px solid $c-divider;
     overflow-y: auto;
-  }
-
-  &__drawer {
-    width: 280px;
   }
 
   &__main {
@@ -27,98 +22,292 @@
   &__content {
     flex: 1;
     width: 100%;
-    max-width: 1440px;
+    max-width: 1320px;
     margin: 0 auto;
-    padding: $space-5 $space-6 $space-7;
+    padding: $space-6 $space-6 $space-7;
     box-sizing: border-box;
 
     @include down($bp-md) {
-      padding: $space-4 $space-4 calc(#{$bottomnav-height} + #{$space-7} + env(safe-area-inset-bottom));
-    }
-  }
-
-  &__bottomnav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: $z-nav;
-    height: calc(#{$bottomnav-height} + env(safe-area-inset-bottom)) !important;
-    padding-bottom: env(safe-area-inset-bottom);
-    border-top: 1px solid $c-divider;
-    background: $c-paper !important;
-
-    .MuiBottomNavigationAction-root {
-      min-width: 0;
-      padding: 6px 4px;
-      color: $c-text-2;
-
-      &.Mui-selected {
-        color: $c-primary;
-      }
-    }
-
-    .MuiBottomNavigationAction-label {
-      font-size: 0.6875rem !important;
-      font-weight: 600;
-    }
-  }
-
-  &__fab {
-    position: fixed;
-    right: $space-4;
-    bottom: calc(#{$bottomnav-height} + #{$space-4} + env(safe-area-inset-bottom));
-    z-index: $z-nav + 1;
-
-    .MuiSpeedDialAction-staticTooltipLabel {
-      white-space: nowrap;
-      font-size: 0.8125rem;
-      font-weight: 600;
+      padding: $space-2 $space-4 calc(#{$bottomnav-height} + #{$space-6} + env(safe-area-inset-bottom));
     }
   }
 }
 
+// Phone top bar: brand + account. Page titles live in the page itself.
 .topbar {
   position: sticky;
   top: 0;
   z-index: $z-sticky;
   display: flex;
   align-items: center;
-  gap: $space-2;
-  height: $topbar-height;
-  padding: 0 $space-6;
-  background: color-mix(in srgb, var(--mui-palette-background-default) 92%, transparent);
-  backdrop-filter: saturate(140%) blur(6px);
-  border-bottom: 1px solid $c-divider;
-
-  @include down($bp-md) {
-    padding: 0 $space-2 0 $space-3;
-    padding-top: env(safe-area-inset-top);
-  }
+  gap: $space-1;
+  height: 56px;
+  padding: env(safe-area-inset-top) $space-3 0 $space-4;
+  background: color-mix(in srgb, var(--mui-palette-background-default) 88%, transparent);
+  backdrop-filter: saturate(160%) blur(12px);
 
   &__brand {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: $space-2;
-    font-weight: 700;
   }
 
-  &__spacer {
-    flex: 1;
+  &__name {
+    font-weight: 650;
+    font-size: 0.9375rem;
+    letter-spacing: -0.02em;
+    @include truncate;
   }
 
   &__avatar {
-    width: 32px !important;
-    height: 32px !important;
-    font-size: 0.8125rem !important;
-    font-weight: 600;
-    background: $c-primary !important;
-    color: var(--mui-palette-primary-contrastText) !important;
+    padding: 4px !important;
   }
+}
 
-  &__user {
-    padding: $space-2 $space-4 $space-3;
+// Phone tab bar with a raised centre action.
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: $z-nav;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  height: calc(#{$bottomnav-height} + env(safe-area-inset-bottom));
+  padding: 0 $space-2 env(safe-area-inset-bottom);
+  background: color-mix(in srgb, var(--mui-palette-background-paper) 94%, transparent);
+  backdrop-filter: saturate(160%) blur(14px);
+  border-top: 1px solid $c-divider;
+  box-sizing: border-box;
+
+  &__item {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    height: 100%;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: $c-text-2;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:hover {
+      text-decoration: none;
+    }
+
+    &:active .tabbar__icon {
+      transform: scale(0.9);
+    }
+
+    &.is-active {
+      color: $c-text;
+
+      .tabbar__icon {
+        color: $c-pill-text;
+      }
+
+      .tabbar__label {
+        font-weight: 650;
+      }
+    }
+  }
+
+  &__icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 30px;
+    transition: transform 140ms $ease-out;
+
+    svg {
+      position: relative;
+      z-index: 1;
+      font-size: 22px;
+    }
+  }
+
+  &__pill {
+    position: absolute;
+    inset: 0;
+    border-radius: $radius-pill;
+    background: $c-pill;
+  }
+
+  &__label {
+    font-size: 0.6875rem;
+    font-weight: 550;
+  }
+
+  &__center {
+    display: grid;
+    place-items: center;
+  }
+
+  &__fab {
+    width: 52px;
+    height: 52px;
+    border-radius: 18px !important;
+    background: $c-pill !important;
+    color: $c-pill-text !important;
+    box-shadow: 0 6px 18px rgba(20, 23, 28, 0.22);
+    transform: translateY(-10px);
+    transition: transform 220ms $ease-out, border-radius 220ms $ease-out !important;
+
+    svg {
+      font-size: 28px;
+      transition: transform 260ms $ease-out;
+    }
+
+    &:active {
+      transform: translateY(-10px) scale(0.94);
+    }
+
+    &.is-open svg {
+      transform: rotate(45deg);
+    }
+  }
+}
+
+// Quick action sheet: tiles in the thumb zone, the daily action is the widest.
+.action-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-2;
+
+  &__wide {
+    grid-column: span 2;
+  }
+}
+
+.action-tile {
+  width: 100%;
+  min-height: 84px;
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: $space-3;
+  padding: $space-3 $space-4 !important;
+  border-radius: 18px !important;
+  background: $c-subtle !important;
+  text-align: left;
+  transition: transform 140ms $ease-out !important;
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: $c-paper;
+    color: $c-text;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__label {
+    font-weight: 650;
+    font-size: 0.9375rem;
+    letter-spacing: -0.01em;
+  }
+
+  &__hint {
+    font-size: 0.8125rem;
+    color: $c-text-2;
+  }
+
+  &--primary {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    background: $c-ink !important;
+    color: $c-ink-text !important;
+
+    .action-tile__icon {
+      background: $c-lime;
+      color: #14171c;
+    }
+
+    .action-tile__hint {
+      color: $c-ink-muted;
+    }
+  }
+}
+
+.more-sheet {
+  &__user {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-2 $space-2 $space-4;
+  }
+
+  &__name {
+    font-weight: 650;
+    font-size: 1rem;
+  }
+
+  &__email {
+    font-size: 0.8125rem;
+    color: $c-text-2;
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__link {
+    width: 100%;
+    display: flex !important;
+    justify-content: flex-start !important;
+    gap: $space-3;
+    min-height: 52px;
+    padding: 0 $space-2 !important;
+    border-radius: 14px !important;
+    font-size: 0.9375rem !important;
+    font-weight: 550 !important;
+
+    &.is-active {
+      background: $c-subtle;
+    }
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: $c-subtle;
+  }
+
+  &__label {
+    flex: 1;
+    text-align: left;
+  }
+
+  &__chevron {
+    color: $c-text-2;
   }
 }

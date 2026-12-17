@@ -70,7 +70,7 @@ function workRow(c, r) {
     id: r.id,
     date: r.date,
     employee: fullName(c.employees.get(r.employeeId)),
-    project: c.projects.get(r.projectId)?.name ?? '—',
+    project: c.projects.get(r.projectId)?.name ?? '-',
     location: r.location,
     description: r.description,
     hours: r.hoursWorked,
@@ -203,7 +203,7 @@ const RUNNERS = {
       row.amount += r.amountMinor;
     }
     const rows = [...map.values()]
-      .map((r) => ({ ...r, sites: [...r.sites].join('; '), projects: [...r.projects].join('; ') || '—', hours: r.hours || null }))
+      .map((r) => ({ ...r, sites: [...r.sites].join('; '), projects: [...r.projects].join('; ') || '-', hours: r.hours || null }))
       .sort((a, b) => (a.date === b.date ? a.employee.localeCompare(b.employee) : a.date < b.date ? 1 : -1));
     return {
       summary: [
@@ -335,7 +335,7 @@ const RUNNERS = {
         date: x.date,
         employee: fullName(c.employees.get(x.employeeId)),
         method: labelOf(PAYMENT_METHODS, x.method),
-        reference: x.transactionRef || '—',
+        reference: x.transactionRef || '-',
         status: x.status,
         amount: x.amountMinor,
         allocated: x.status === 'completed' ? allocated.get(x.id) || 0 : 0,
@@ -382,7 +382,7 @@ const RUNNERS = {
         col('outstanding', 'Owed', 'money'), col('age', 'Age (days)', 'number'),
       ],
       rows,
-      notes: ['Oldest first — the order in which payments are allocated (FIFO).'],
+      notes: ['Oldest first: the order in which payments are allocated (FIFO).'],
     };
   },
 
@@ -395,7 +395,7 @@ const RUNNERS = {
         return {
           id: x.id,
           project: x.name,
-          client: x.clientName || '—',
+          client: x.clientName || '-',
           status: x.status,
           employees: new Set(mine.map((r) => r.employeeId)).size,
           workdays: countWorkdays(mine, p),
@@ -408,9 +408,9 @@ const RUNNERS = {
     const informal = records.filter((r) => !r.projectId);
     if (!p.projectId && informal.length) {
       rows.push({
-        id: '—',
+        id: '-',
         project: 'No project (one-off work)',
-        client: '—',
+        client: '-',
         status: null,
         employees: new Set(informal.map((r) => r.employeeId)).size,
         workdays: countWorkdays(informal, p),
@@ -422,7 +422,7 @@ const RUNNERS = {
       summary: [
         { label: 'Total labour cost', value: sum(rows, 'cost'), type: 'money' },
         { label: 'Workdays', value: sum(rows, 'workdays'), type: 'number' },
-        { label: 'Projects with activity', value: rows.filter((r) => r.id !== '—').length, type: 'number' },
+        { label: 'Projects with activity', value: rows.filter((r) => r.id !== '-').length, type: 'number' },
       ],
       columns: [
         col('id', 'Reference', 'id'), col('project', 'Project'), col('client', 'Client'), col('status', 'Status', 'status'),

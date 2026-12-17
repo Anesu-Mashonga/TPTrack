@@ -29,7 +29,7 @@ const ENTITY_TYPES = [
 ];
 
 const show = (v) => {
-  if (v === null || v === undefined || v === '') return '—';
+  if (v === null || v === undefined || v === '') return '-';
   if (typeof v === 'object') return JSON.stringify(v, null, 1);
   return String(v);
 };
@@ -73,7 +73,7 @@ function ChangeDialog({ entry, onClose }) {
               </div>
             )}
             <Typography variant="caption" className="text-muted" component="p" sx={{ mt: 2 }}>
-              Amounts are stored in minor units (e.g. cents) — 2500 = 25.00.
+              Amounts are stored in minor units (e.g. cents), so 2500 means 25.00.
             </Typography>
           </DialogContent>
         </>

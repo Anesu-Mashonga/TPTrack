@@ -129,7 +129,7 @@ export default function PaymentDialog({ open, onClose, preset }) {
                 </div>
                 {outstanding > 0 && (
                   <Button size="small" variant="outlined" onClick={() => setField('amount', minorToInput(outstanding, currency))}>
-                    Pay full balance
+                    Pay in full
                   </Button>
                 )}
               </>
@@ -172,7 +172,7 @@ export default function PaymentDialog({ open, onClose, preset }) {
               return (
                 <li key={l.workRecordId}>
                   <span className="payment-dialog__preview-date">{formatDate(r.date)}</span>
-                  <span className="payment-dialog__preview-desc">{r.projectName || r.location} — {r.description}</span>
+                  <span className="payment-dialog__preview-desc">{r.projectName || r.location}: {r.description}</span>
                   <span className="payment-dialog__preview-amt">
                     <Money minor={l.amountMinor} />
                     {!full && <span className="text-muted"> of <Money minor={r.outstandingMinor} /></span>}

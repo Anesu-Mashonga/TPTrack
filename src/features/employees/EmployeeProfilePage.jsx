@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Alert, Button, Menu, MenuItem, ListItemIcon, Tab, Tabs, Typography } from '@mui/material';
+import { Alert, Button, IconButton, Menu, MenuItem, ListItemIcon, Tab, Tabs, Typography } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
@@ -11,13 +11,15 @@ import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import { employeesApi, reportsApi } from '@/api';
 import PageHeader from '@/components/common/PageHeader';
-import StatCard, { StatGrid } from '@/components/common/StatCard';
+import PersonAvatar from '@/components/common/PersonAvatar';
+import CountUp from '@/components/common/CountUp';
+import SummaryStrip from '@/components/common/SummaryStrip';
+import PeriodChip from '@/components/common/PeriodChip';
 import SectionCard from '@/components/common/SectionCard';
 import DetailList from '@/components/common/DetailList';
 import DataTable from '@/components/common/DataTable';
 import StatusChip from '@/components/common/StatusChip';
 import Money from '@/components/common/Money';
-import PeriodSelect from '@/components/common/PeriodSelect';
 import ErrorState from '@/components/common/ErrorState';
 import LoadingScreen from '@/components/common/LoadingScreen';
 import { useApi, useMutation } from '@/hooks/useApi';
@@ -57,7 +59,7 @@ function MonthlyAttendance({ employeeId }) {
 export default function EmployeeProfilePage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { formatDate, formatDateTime } = useSettings();
+  const { formatDate, formatDateTime, formatMoney } = useSettings();
   const quick = useQuickActions();
   const notify = useNotify();
   const confirm = useConfirm();
@@ -113,9 +115,9 @@ export default function EmployeeProfilePage() {
       <div className="cell-stack"><span className="cell-stack__main">{r.projectName || 'No project'}</span><span className="cell-stack__sub">{r.location}</span></div>
     ) },
     { id: 'description', label: 'Work', hideBelow: 'lg', mobile: 'hidden', render: (r) => <span className="cell-clamp">{r.description}</span> },
-    { id: 'hoursWorked', label: 'Hours', align: 'right', hideBelow: 'md', mobile: 'hidden', render: (r) => r.hoursWorked ?? '—' },
+    { id: 'hoursWorked', label: 'Hours', align: 'right', hideBelow: 'md', mobile: 'hidden', render: (r) => r.hoursWorked ?? '-' },
     { id: 'amountMinor', label: 'Agreed', align: 'right', mobile: 'end', render: (r) => <Money minor={r.amountMinor} currency={r.currency} strike={r.status === 'voided'} /> },
-    { id: 'outstandingMinor', label: 'Owed', align: 'right', hideBelow: 'md', mobile: 'hidden', render: (r) => (r.status === 'approved' ? <Money minor={r.outstandingMinor} currency={r.currency} tone={r.outstandingMinor > 0 ? 'owed' : 'muted'} /> : '—') },
+    { id: 'outstandingMinor', label: 'Owed', align: 'right', hideBelow: 'md', mobile: 'hidden', render: (r) => (r.status === 'approved' ? <Money minor={r.outstandingMinor} currency={r.currency} tone={r.outstandingMinor > 0 ? 'owed' : 'muted'} /> : '-') },
     { id: 'status', label: 'Status', mobile: 'end', render: (r) => <StatusChip status={r.status} /> },
   ], [formatDate]);
 
@@ -133,7 +135,7 @@ export default function EmployeeProfilePage() {
     { id: 'date', label: 'Date', render: (r) => formatDate(r.date), mobile: 'title' },
     { id: 'id', label: 'Reference', mobile: 'subtitle', render: (r) => <span className="mono">{r.id}</span> },
     { id: 'method', label: 'Method', mobile: 'meta', render: (r) => labelOf(PAYMENT_METHODS, r.method) },
-    { id: 'transactionRef', label: 'Transaction ref', hideBelow: 'lg', mobile: 'hidden', render: (r) => r.transactionRef || '—' },
+    { id: 'transactionRef', label: 'Transaction ref', hideBelow: 'lg', mobile: 'hidden', render: (r) => r.transactionRef || '-' },
     { id: 'amountMinor', label: 'Amount', align: 'right', mobile: 'end', render: (r) => <Money minor={r.amountMinor} currency={r.currency} strike={r.status === 'voided'} /> },
     { id: 'status', label: 'Status', mobile: 'end', render: (r) => <StatusChip status={r.status} /> },
   ], [formatDate]);
@@ -147,25 +149,24 @@ export default function EmployeeProfilePage() {
     <div className="employee-profile">
       <PageHeader
         backTo="/employees"
-        eyebrow={e.id}
+        leading={<PersonAvatar name={e.fullName} id={e.id} size={56} className="employee-profile__avatar" />}
         title={e.fullName}
-        subtitle={`${e.occupation} · ${labelOf(EMPLOYMENT_TYPES, e.employmentType)} · joined ${formatDate(e.dateJoined)}`}
+        keepSubtitle
+        subtitle={`${e.occupation} · ${labelOf(EMPLOYMENT_TYPES, e.employmentType)}`}
         meta={(
           <>
             <StatusChip status={e.status} />
+            <span className="mono text-muted">{e.id}</span>
             {d.totals.lastWorkedOn && <span className="text-muted employee-profile__meta">Last worked {formatDate(d.totals.lastWorkedOn)}</span>}
           </>
         )}
         actions={(
-          <>
+          <div className="employee-profile__actions">
             {can('work:write') && e.status === 'active' && (
               <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => quick.recordWork({ employeeId: e.id })}>Record work</Button>
             )}
-            {can('payments:write') && f.outstandingMinor > 0 && (
-              <Button variant="outlined" startIcon={<PaymentsOutlinedIcon />} onClick={() => quick.recordPayment({ employeeId: e.id })}>Pay</Button>
-            )}
             {canEdit && <Button variant="outlined" startIcon={<EditOutlinedIcon />} onClick={() => quick.editEmployee(e)}>Edit</Button>}
-            <Button variant="outlined" onClick={(ev) => setMenuEl(ev.currentTarget)} aria-label="More actions" sx={{ minWidth: 0, px: 1 }}><MoreVertRoundedIcon /></Button>
+            <IconButton onClick={(ev) => setMenuEl(ev.currentTarget)} aria-label="More actions" className="employee-profile__more"><MoreVertRoundedIcon /></IconButton>
             <Menu anchorEl={menuEl} open={Boolean(menuEl)} onClose={() => setMenuEl(null)}>
               <MenuItem onClick={() => navigate(`/reports?report=employee-history&employeeId=${e.id}`)}>
                 <ListItemIcon><AssessmentOutlinedIcon fontSize="small" /></ListItemIcon>Work history report
@@ -185,7 +186,7 @@ export default function EmployeeProfilePage() {
                 </MenuItem>
               )}
             </Menu>
-          </>
+          </div>
         )}
       />
 
@@ -193,13 +194,25 @@ export default function EmployeeProfilePage() {
         <Alert severity="info" sx={{ mb: 2 }}>This employee is inactive. Their history is kept and any outstanding balance can still be paid.</Alert>
       )}
 
-      <Typography variant="overline" className="text-muted" component="h2">All time</Typography>
-      <StatGrid columns={4}>
-        <StatCard label="Total earned" value={<Money minor={f.earnedMinor} currency={d.currency} />} hint="Approved work only" />
-        <StatCard label="Total paid" value={<Money minor={f.paidMinor} currency={d.currency} />} hint={`${d.payments.filter((p) => p.status === 'completed').length} payments`} />
-        <StatCard label="Outstanding balance" value={<Money minor={f.outstandingMinor} currency={d.currency} />} hint={`${d.unpaidRecords.length} unpaid record${d.unpaidRecords.length === 1 ? '' : 's'}`} tone={f.outstandingMinor > 0 ? 'warning' : 'success'} onClick={d.unpaidRecords.length ? () => setTab('unpaid') : undefined} />
-        <StatCard label="Days worked" value={d.totals.workdays} hint="Distinct dates" />
-      </StatGrid>
+      <section className="balance-card" aria-label="Balance">
+        <div className="balance-card__main">
+          <p className="balance-card__label">{f.outstandingMinor > 0 ? 'Owed now' : 'Balance'}</p>
+          <p className="balance-card__value num"><CountUp value={f.outstandingMinor} format={(v) => formatMoney(Math.round(v), d.currency)} /></p>
+          <p className="balance-card__hint">
+            {d.unpaidRecords.length ? (
+              <button type="button" onClick={() => setTab('unpaid')}>{d.unpaidRecords.length} unpaid record{d.unpaidRecords.length === 1 ? '' : 's'}, oldest paid first</button>
+            ) : 'All approved work is paid'}
+          </p>
+          {can('payments:write') && f.outstandingMinor > 0 && (
+            <Button variant="contained" className="balance-card__pay" startIcon={<PaymentsOutlinedIcon />} onClick={() => quick.recordPayment({ employeeId: e.id })}>Pay</Button>
+          )}
+        </div>
+        <dl className="balance-card__figures">
+          <div><dt>Earned</dt><dd className="num"><Money minor={f.earnedMinor} currency={d.currency} /></dd></div>
+          <div><dt>Paid</dt><dd className="num"><Money minor={f.paidMinor} currency={d.currency} /></dd></div>
+          <div><dt>Days worked</dt><dd className="num">{d.totals.workdays}</dd></div>
+        </dl>
+      </section>
       {f.creditMinor > 0 && (
         <Alert severity="info" sx={{ mt: 2 }}>
           <Money minor={f.creditMinor} currency={d.currency} /> of past payments is not attached to any work (for example after a record was voided). It will be applied automatically to this employee&apos;s next approved work.
@@ -207,25 +220,24 @@ export default function EmployeeProfilePage() {
       )}
 
       <div className="employee-profile__period">
-        <div className="employee-profile__period-head">
-          <Typography variant="overline" className="text-muted" component="h2">Selected period</Typography>
-          <PeriodSelect value={period} onChange={setPeriod} />
+        <div className="section-head">
+          <h2>In this period</h2>
+          <PeriodChip value={period} onChange={setPeriod} exclude={['custom']} />
         </div>
-        <StatGrid columns={3}>
-          <StatCard label="Earned in period" value={<Money minor={d.period.earningsMinor} currency={d.currency} />} hint="By work date" />
-          <StatCard label="Paid in period" value={<Money minor={d.period.paymentsMinor} currency={d.currency} />} hint="By payment date" />
-          <StatCard label="Days worked in period" value={d.period.workdays} />
-        </StatGrid>
-        <Typography variant="caption" className="text-muted" component="p" sx={{ mt: 1 }}>
-          Period payments may settle work from earlier periods, so they are not subtracted from period earnings. The outstanding balance above is the true amount owed.
-        </Typography>
+        <SummaryStrip
+          items={[
+            { label: 'Earned', value: <Money minor={d.period.earningsMinor} currency={d.currency} /> },
+            { label: 'Paid', value: <Money minor={d.period.paymentsMinor} currency={d.currency} /> },
+            { label: 'Days', value: d.period.workdays },
+          ]}
+        />
       </div>
 
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="scrollable" allowScrollButtonsMobile className="employee-profile__tabs">
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="scrollable" scrollButtons={false} className="employee-profile__tabs">
         <Tab value="overview" label="Details" />
-        <Tab value="work" label={`Work history (${d.workRecords.length})`} />
-        <Tab value="unpaid" label={`Unpaid work (${d.unpaidRecords.length})`} />
-        <Tab value="payments" label={`Payments (${d.payments.length})`} />
+        <Tab value="work" label={`Work ${d.workRecords.length}`} />
+        <Tab value="unpaid" label={`Unpaid ${d.unpaidRecords.length}`} />
+        <Tab value="payments" label={`Payments ${d.payments.length}`} />
         <Tab value="attendance" label="Attendance" />
       </Tabs>
 

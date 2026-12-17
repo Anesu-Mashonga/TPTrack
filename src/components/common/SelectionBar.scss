@@ -1,0 +1,45 @@
+.selection-bar {
+  position: fixed;
+  z-index: $z-fab;
+  left: 50%;
+  bottom: $space-5;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 6px 6px 6px 8px;
+  border-radius: 18px;
+  background: #14171c;
+  color: #f4f6f8;
+  box-shadow: 0 12px 32px rgba(10, 12, 15, 0.3);
+  box-sizing: border-box;
+
+  @include down($bp-md) {
+    bottom: calc(#{$bottomnav-height} + #{$space-3} + env(safe-area-inset-bottom));
+  }
+
+  &__clear {
+    color: #9ca5b0 !important;
+  }
+
+  &__count {
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding-right: $space-2;
+    white-space: nowrap;
+  }
+
+  &__actions {
+    display: flex;
+    gap: $space-1;
+  }
+
+  &__action {
+    background: $c-lime !important;
+    color: #14171c !important;
+    min-height: 40px !important;
+    white-space: nowrap;
+  }
+}

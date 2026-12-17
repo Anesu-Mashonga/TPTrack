@@ -18,4 +18,10 @@ export const NAV_ITEMS = [
   { to: '/settings', label: 'Settings', short: 'Settings', icon: SettingsOutlinedIcon, permission: 'settings:read', section: 'admin' },
 ];
 
-export const BOTTOM_NAV = ['/', '/work', '/payments', '/employees'];
+/** Phone tab bar: two tabs either side of the central "+" action. Everything else lives under More. */
+export const BOTTOM_NAV_LEFT = ['/', '/work'];
+export const BOTTOM_NAV_RIGHT = ['/payments'];
+
+export function isActive(item, pathname) {
+  return item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`);
+}

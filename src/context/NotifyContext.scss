@@ -1,0 +1,88 @@
+// Toast: an ink pill. Success draws a hi-vis tick, the small reward for finishing a task.
+.toast {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-width: 280px;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 8px 8px 8px 12px;
+  border-radius: 16px;
+  background: #14171c;
+  color: #f4f6f8;
+  box-shadow: 0 12px 32px rgba(10, 12, 15, 0.28);
+  font-size: 0.875rem;
+  font-weight: 500;
+  animation: toast-in 380ms $ease-out both;
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: $c-lime;
+    color: #14171c;
+    animation: toast-pop 420ms $ease-out 80ms both;
+  }
+
+  &--error &__icon {
+    background: #f47a72;
+  }
+
+  &--info &__icon,
+  &--warning &__icon {
+    background: #2b3038;
+    color: #f4f6f8;
+  }
+
+  &--warning &__icon {
+    background: #f5a04a;
+    color: #14171c;
+  }
+
+  // The tick wipes in left to right after the badge pops.
+  &__tick {
+    clip-path: inset(0 100% 0 0);
+    animation: toast-tick 340ms $ease-out 220ms forwards;
+  }
+
+  &__message {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.4;
+  }
+
+  &__action {
+    color: $c-lime !important;
+    flex-shrink: 0;
+  }
+
+  &__close {
+    color: #9ca5b0 !important;
+    flex-shrink: 0;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+
+@keyframes toast-pop {
+  from {
+    transform: scale(0.4);
+  }
+
+  60% {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes toast-tick {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}

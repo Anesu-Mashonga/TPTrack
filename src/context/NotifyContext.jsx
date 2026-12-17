@@ -1,5 +1,10 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { Alert, Button, Snackbar } from '@mui/material';
+import { Button, IconButton, Snackbar } from '@mui/material';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import './NotifyContext.scss';
 
 const NotifyContext = createContext(null);
 
@@ -33,22 +38,23 @@ export function NotifyProvider({ children }) {
         autoHideDuration={current?.severity === 'error' ? 8000 : 4000}
         onClose={close}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-        sx={{ bottom: { xs: 80, md: 24 } }}
+        sx={{ bottom: { xs: 'calc(84px + env(safe-area-inset-bottom))', md: 24 } }}
       >
         {current ? (
-          <Alert
-            severity={current.severity}
-            variant="filled"
-            onClose={close}
-            sx={{ minWidth: 280, alignItems: 'center' }}
-            action={current.actionLabel ? (
-              <Button color="inherit" size="small" onClick={() => { current.onAction?.(); close(); }}>
+          <div className={`toast toast--${current.severity}`} role={current.severity === 'error' ? 'alert' : 'status'}>
+            <span className="toast__icon" aria-hidden>
+              {current.severity === 'success' ? (
+                <CheckRoundedIcon fontSize="small" className="toast__tick" />
+              ) : current.severity === 'error' ? <ErrorOutlineRoundedIcon fontSize="small" /> : <InfoOutlinedIcon fontSize="small" />}
+            </span>
+            <span className="toast__message">{current.message}</span>
+            {current.actionLabel && (
+              <Button size="small" className="toast__action" onClick={() => { current.onAction?.(); close(); }}>
                 {current.actionLabel}
               </Button>
-            ) : undefined}
-          >
-            {current.message}
-          </Alert>
+            )}
+            <IconButton size="small" aria-label="Dismiss" className="toast__close" onClick={close}><CloseRoundedIcon fontSize="small" /></IconButton>
+          </div>
         ) : undefined}
       </Snackbar>
     </NotifyContext.Provider>

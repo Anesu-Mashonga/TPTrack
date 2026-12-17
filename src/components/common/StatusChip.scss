@@ -2,16 +2,17 @@
   --chip-c: #{$c-text-2};
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 2px 8px;
-  border-radius: 999px;
+  gap: 5px;
+  padding: 2px 9px 2px 7px;
+  border-radius: $radius-pill;
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
   color: var(--chip-c);
-  background: color-mix(in srgb, var(--chip-c) 12%, transparent);
+  background: color-mix(in srgb, var(--chip-c) 11%, transparent);
 
+  // State marker: carries meaning alongside the text label.
   &__dot {
     width: 6px;
     height: 6px;

@@ -5,7 +5,7 @@ export default function DetailList({ items }) {
       {items.filter(Boolean).map(([label, value]) => (
         <div key={label} style={{ display: 'contents' }}>
           <dt>{label}</dt>
-          <dd>{value === null || value === undefined || value === '' ? '—' : value}</dd>
+          <dd>{value === null || value === undefined || value === '' ? '-' : value}</dd>
         </div>
       ))}
     </dl>

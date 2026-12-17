@@ -1,26 +1,16 @@
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, IconButton, Skeleton, Tooltip, Typography } from '@mui/material';
-import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
-import HowToRegOutlinedIcon from '@mui/icons-material/HowToRegOutlined';
-import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
-import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
-import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded';
-import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined';
-import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
+import { Button, ButtonBase, Skeleton } from '@mui/material';
+import { motion, useReducedMotion } from 'motion/react';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
-import PersonAddAltOutlinedIcon from '@mui/icons-material/PersonAddAltOutlined';
-import EventNoteOutlinedIcon from '@mui/icons-material/EventNoteOutlined';
-import AddLocationAltOutlinedIcon from '@mui/icons-material/AddLocationAltOutlined';
-import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
+import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
+import DoneAllRoundedIcon from '@mui/icons-material/DoneAllRounded';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
-import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
-import EditNoteRoundedIcon from '@mui/icons-material/EditNoteRounded';
 import { dashboardApi } from '@/api';
-import PageHeader from '@/components/common/PageHeader';
-import StatCard, { StatGrid } from '@/components/common/StatCard';
-import SectionCard from '@/components/common/SectionCard';
-import PeriodSelect from '@/components/common/PeriodSelect';
-import StatusChip from '@/components/common/StatusChip';
+import PeriodChip from '@/components/common/PeriodChip';
+import PersonAvatar from '@/components/common/PersonAvatar';
+import CountUp from '@/components/common/CountUp';
 import Money from '@/components/common/Money';
 import EmptyState from '@/components/common/EmptyState';
 import ErrorState from '@/components/common/ErrorState';
@@ -29,7 +19,7 @@ import { usePeriod } from '@/hooks/usePeriod';
 import { useAuth } from '@/context/AuthContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useQuickActions } from '@/context/QuickActionsContext';
-import { PERIOD_PRESETS, dayjs } from '@/domain/dates';
+import { dayjs } from '@/domain/dates';
 import ActivityChart from './ActivityChart';
 import './DashboardPage.scss';
 
@@ -40,181 +30,238 @@ function greeting() {
   return 'Good evening';
 }
 
+const STATE_LABEL = { present: 'Approved', draft: 'Draft', none: 'Not yet' };
+const ease = [0.16, 1, 0.3, 1];
+
+/** Staggered entrance for the dashboard blocks: the eye lands on Today first, then money. */
+function Reveal({ i = 0, className, children }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.section
+      className={className}
+      initial={reduce ? false : { opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.06 * i, duration: 0.45, ease }}
+    >
+      {children}
+    </motion.section>
+  );
+}
+
 export default function DashboardPage() {
   const navigate = useNavigate();
   const { user, can } = useAuth();
-  const { formatDate, settings } = useSettings();
+  const { formatDate, formatMoney } = useSettings();
   const quick = useQuickActions();
   const [period, setPeriod] = usePeriod('dashboard', 'this_month');
-  const { data, error, loading, reload } = useApi(() => dashboardApi.getDashboard({ range: period }), [period.from, period.to]);
+  const { data, error, reload } = useApi(() => dashboardApi.getDashboard({ range: period }), [period.from, period.to]);
 
   const s = data?.stats;
-  const periodLabel = PERIOD_PRESETS.find((p) => p.value === period.preset)?.label.toLowerCase() ?? 'period';
   const canWork = can('work:write');
   const canPay = can('payments:write');
-  const notRecorded = data?.todayRoster.filter((r) => r.state === 'none') ?? [];
-  const draftsToday = data?.todayRoster.filter((r) => r.state === 'draft').length ?? 0;
+  const roster = data?.todayRoster ?? [];
+  const counts = useMemo(() => ({
+    present: roster.filter((r) => r.state === 'present').length,
+    draft: roster.filter((r) => r.state === 'draft').length,
+    none: roster.filter((r) => r.state === 'none').length,
+  }), [roster]);
+
+  // One feed for "what happened lately": work and payments, newest first.
+  const feed = useMemo(() => {
+    if (!data) return [];
+    const work = data.recentWork.map((r) => ({ kind: 'work', key: r.id, at: r.createdAt, row: r }));
+    const pays = data.recentPayments.map((p) => ({ kind: 'pay', key: p.id, at: p.createdAt, row: p }));
+    return [...work, ...pays].sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 7);
+  }, [data]);
+
+  const onCrewTap = (r) => {
+    if (r.state === 'none' && canWork) quick.recordWork({ employeeId: r.id });
+    else navigate(`/employees/${r.id}`);
+  };
 
   return (
     <div className="dashboard">
-      <PageHeader
-        title={`${greeting()}, ${user?.name?.split(' ')[0] ?? ''}`}
-        subtitle={`${settings.businessName} · ${dayjs().format('dddd')}, ${formatDate(dayjs().format('YYYY-MM-DD'))}`}
-        actions={<PeriodSelect value={period} onChange={setPeriod} label="Reporting period" exclude={['all']} />}
-      />
+      <header className="dashboard__head">
+        <p className="dashboard__date">{dayjs().format('dddd, D MMMM')}</p>
+        <h1 className="dashboard__title">{greeting()}, {user?.name?.split(' ')[0] ?? ''}</h1>
+      </header>
 
       {error && <ErrorState error={error} onRetry={reload} />}
 
-      {s?.draftCount > 0 && (
-        <Alert
-          severity="warning"
-          className="dashboard__alert"
-          action={<Button color="inherit" size="small" onClick={() => navigate('/work?status=draft')}>Review drafts</Button>}
-        >
-          {s.draftCount} draft work record{s.draftCount === 1 ? ' is' : 's are'} waiting for approval and not yet counted in attendance or earnings.
-        </Alert>
-      )}
-
-      <StatGrid columns={4}>
-        <StatCard label="Active employees" value={s?.activeEmployees} icon={GroupsOutlinedIcon} loading={loading && !s} onClick={() => navigate('/employees')} />
-        <StatCard label="Worked today" value={s && `${s.workedToday} of ${s.activeEmployees}`} hint={data && [notRecorded.length && `${notRecorded.length} not recorded`, draftsToday && `${draftsToday} draft${draftsToday === 1 ? '' : 's'} to approve`].filter(Boolean).join(' · ') || (data && 'Everyone recorded')} icon={HowToRegOutlinedIcon} loading={loading && !s} onClick={() => navigate('/work?period=today')} tone="primary" />
-        <StatCard label={`Workdays, ${periodLabel}`} value={s?.workdays} hint="Distinct employee-days, approved only" icon={CalendarMonthOutlinedIcon} loading={loading && !s} onClick={() => navigate('/reports?report=attendance-periodic')} />
-        <StatCard label="Active projects" value={s?.activeProjects} icon={MapOutlinedIcon} loading={loading && !s} onClick={() => navigate('/projects')} />
-      </StatGrid>
-      <div className="dashboard__gap" />
-      <StatGrid columns={3}>
-        <StatCard label={`Earnings, ${periodLabel}`} value={s && <Money minor={s.earningsMinor} />} hint="Approved work dated in the period" icon={TrendingUpRoundedIcon} loading={loading && !s} onClick={() => navigate('/reports?report=financial-summary')} />
-        <StatCard label={`Payments, ${periodLabel}`} value={s && <Money minor={s.paymentsMinor} />} hint="Money paid out in the period" icon={PaymentsOutlinedIcon} loading={loading && !s} onClick={() => navigate('/payments')} />
-        <StatCard label="Outstanding balances" value={s && <Money minor={s.outstandingMinor} />} hint={data && `${data.balances.length} employee${data.balances.length === 1 ? '' : 's'} owed · all time`} icon={AccountBalanceWalletOutlinedIcon} tone="warning" loading={loading && !s} onClick={() => navigate('/reports?report=outstanding-balances')} />
-      </StatGrid>
-
       <div className="dashboard__grid">
-        <SectionCard
-          title="Today's crew"
-          subtitle={data ? `${s.workedToday} approved · ${draftsToday} draft · ${notRecorded.length} not recorded` : undefined}
-          action={canWork && <Button size="small" onClick={() => navigate('/work/crew')} startIcon={<GroupsOutlinedIcon />}>Crew entry</Button>}
-          className="dashboard__roster"
-          flush
-        >
-          {!data ? <div className="dashboard__pad"><Skeleton height={160} /></div> : data.todayRoster.length === 0 ? (
-            <EmptyState compact title="No active employees" message="Add employees to start recording work." />
-          ) : (
-            <ul className="roster">
-              {data.todayRoster.map((r) => (
-                <li key={r.id} className={`roster__item roster__item--${r.state}`}>
-                  <span className="roster__state" aria-hidden>
-                    {r.state === 'present' ? <CheckCircleRoundedIcon fontSize="small" /> : r.state === 'draft' ? <EditNoteRoundedIcon fontSize="small" /> : <span className="roster__empty" />}
+        <div className="dashboard__col dashboard__col--main">
+          {/* Today: the daily job, on the ink surface. */}
+          <Reveal i={0} className="today">
+            <div className="today__top">
+              <div>
+                <p className="today__label">Today on site</p>
+                <p className="today__figure num">
+                  {s ? <CountUp value={s.workedToday} /> : '-'}
+                  <span className="today__of">/{s?.activeEmployees ?? '-'}</span>
+                </p>
+              </div>
+              {canWork && (
+                <Button size="small" className="today__ghost" startIcon={<GroupsOutlinedIcon />} onClick={() => navigate('/work/crew')}>
+                  Crew entry
+                </Button>
+              )}
+            </div>
+
+            {data && roster.length > 0 && (
+              <>
+                <div className="today__meter" role="img" aria-label={`${counts.present} approved, ${counts.draft} draft, ${counts.none} not recorded`}>
+                  {roster.map((r) => <span key={r.id} className={`today__seg today__seg--${r.state}`} />)}
+                </div>
+                <p className="today__legend">
+                  <span><i className="today__key today__key--present" />{counts.present} approved</span>
+                  <span><i className="today__key today__key--draft" />{counts.draft} draft</span>
+                  <span><i className="today__key today__key--none" />{counts.none} not recorded</span>
+                </p>
+              </>
+            )}
+
+            <div className="today__crew" role="list" aria-label="Today's crew">
+              {!data && Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} variant="circular" width={48} height={48} sx={{ bgcolor: 'rgba(255,255,255,0.08)' }} />)}
+              {roster.map((r) => (
+                <ButtonBase key={r.id} role="listitem" className="crew-chip" onClick={() => onCrewTap(r)} aria-label={`${r.fullName}: ${STATE_LABEL[r.state]}${r.state === 'none' && canWork ? '. Record work' : ''}`}>
+                  <span className="crew-chip__avatar">
+                    <PersonAvatar name={r.fullName} id={r.id} size={48} state={r.state} />
+                    {r.state === 'present' && <span className="crew-chip__badge crew-chip__badge--ok"><CheckRoundedIcon /></span>}
+                    {r.state === 'none' && canWork && <span className="crew-chip__badge crew-chip__badge--add"><AddRoundedIcon /></span>}
                   </span>
-                  <button type="button" className="roster__name" onClick={() => navigate(`/employees/${r.id}`)}>
-                    <span>{r.fullName}</span>
-                    <small>{r.occupation}</small>
-                  </button>
-                  <span className="roster__status">{r.state === 'present' ? 'Recorded' : r.state === 'draft' ? 'Draft' : 'Not recorded'}</span>
-                  {canWork && (
-                    <Tooltip title={`Record work for ${r.fullName}`}>
-                      <IconButton size="small" aria-label={`Record work for ${r.fullName}`} onClick={() => quick.recordWork({ employeeId: r.id })}>
-                        <AddRoundedIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  )}
-                </li>
+                  <span className="crew-chip__name">{r.fullName.split(' ')[0]}</span>
+                  <span className={`crew-chip__state crew-chip__state--${r.state}`}>{STATE_LABEL[r.state]}</span>
+                </ButtonBase>
               ))}
-            </ul>
-          )}
-        </SectionCard>
+              {data && roster.length === 0 && <p className="today__empty">Add employees to start recording work.</p>}
+            </div>
 
-        <SectionCard title="Workforce activity" className="dashboard__activity">
-          {!data ? <Skeleton height={200} /> : <ActivityChart data={data.activity} max={s.activeEmployees} />}
-        </SectionCard>
+            {(canWork || (s?.draftCount ?? 0) > 0) && (
+              <div className="today__actions">
+                {canWork && (
+                  <Button variant="contained" className="today__cta" startIcon={<AddRoundedIcon />} onClick={() => quick.recordWork()}>
+                    Record work
+                  </Button>
+                )}
+                {s?.draftCount > 0 && (
+                  <Button className="today__ghost" startIcon={<DoneAllRoundedIcon />} onClick={() => navigate('/work?status=draft')}>
+                    Review {s.draftCount} draft{s.draftCount === 1 ? '' : 's'}
+                  </Button>
+                )}
+              </div>
+            )}
 
-        <SectionCard
-          title="Outstanding balances"
-          subtitle="Oldest unpaid work is paid first"
-          action={<Button size="small" endIcon={<ChevronRightRoundedIcon />} onClick={() => navigate('/reports?report=outstanding-balances')}>Report</Button>}
-          className="dashboard__balances"
-          flush
-        >
-          {!data ? <div className="dashboard__pad"><Skeleton height={160} /></div> : data.balances.length === 0 ? (
-            <EmptyState compact title="Everyone is paid up" message="No employee has an outstanding balance." />
-          ) : (
-            <ul className="list-rows">
-              {data.balances.slice(0, 6).map((b) => (
-                <li key={b.id} className="list-rows__item">
-                  <button type="button" className="list-rows__main" onClick={() => navigate(`/employees/${b.id}`)}>
-                    <span className="list-rows__title">{b.fullName}</span>
-                    <span className="list-rows__sub">{b.unpaidCount} unpaid record{b.unpaidCount === 1 ? '' : 's'} · since {formatDate(b.oldestUnpaid)}</span>
-                  </button>
-                  <Money minor={b.outstandingMinor} tone="owed" />
-                  {canPay && <Button size="small" variant="outlined" onClick={() => quick.recordPayment({ employeeId: b.id })}>Pay</Button>}
-                </li>
-              ))}
-            </ul>
-          )}
-        </SectionCard>
+            <div className="today__chart">
+              <p className="today__chart-title">Crew on site, last 14 days</p>
+              {data ? <ActivityChart data={data.activity} max={s.activeEmployees} /> : <Skeleton height={90} sx={{ bgcolor: 'rgba(255,255,255,0.08)' }} />}
+            </div>
+          </Reveal>
 
-        <SectionCard
-          title="Recent work records"
-          action={<Button size="small" endIcon={<ChevronRightRoundedIcon />} onClick={() => navigate('/work')}>All work</Button>}
-          className="dashboard__recent-work"
-          flush
-        >
-          {!data ? <div className="dashboard__pad"><Skeleton height={160} /></div> : data.recentWork.length === 0 ? (
-            <EmptyState compact title="No work recorded yet" action={canWork && <Button variant="contained" onClick={() => quick.recordWork()}>Record work</Button>} />
-          ) : (
-            <ul className="list-rows">
-              {data.recentWork.map((r) => (
-                <li key={r.id} className="list-rows__item">
-                  <button type="button" className="list-rows__main" onClick={() => quick.editWork(r.id)}>
-                    <span className="list-rows__title">{r.employeeName}</span>
-                    <span className="list-rows__sub">{formatDate(r.date)} · {r.projectName || r.location}</span>
-                  </button>
-                  <StatusChip status={r.status} />
-                  <Money minor={r.amountMinor} currency={r.currency} strike={r.status === 'voided'} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </SectionCard>
+          <Reveal i={2} className="panel feed">
+            <div className="section-head">
+              <h2>Latest activity</h2>
+              <button type="button" className="section-head__link" onClick={() => navigate('/work')}>All work</button>
+            </div>
+            {!data ? <Skeleton variant="rounded" height={220} /> : feed.length === 0 ? (
+              <EmptyState compact title="Nothing recorded yet" message="Recorded work and payments will appear here." />
+            ) : (
+              <ul className="row-list">
+                {feed.map(({ kind, key, row }) => (
+                  <li key={key}>
+                    <button
+                      type="button"
+                      className="row-list__item row-list__item--button"
+                      onClick={() => (kind === 'work' ? quick.editWork(row.id) : quick.viewPayment(row.id))}
+                    >
+                      <PersonAvatar name={row.employeeName} id={row.employeeId} size={38} />
+                      <span className="row-list__main">
+                        <span className="row-list__title">{row.employeeName}</span>
+                        <span className="row-list__sub">
+                          {kind === 'work' ? (row.projectName || row.location) : 'Payment'} · {formatDate(row.date)}
+                        </span>
+                      </span>
+                      <span className="row-list__end">
+                        <span className={kind === 'pay' ? 'feed-amount feed-amount--pay' : 'feed-amount'}>
+                          {kind === 'pay' && row.status !== 'voided' ? '−' : ''}
+                          <Money minor={row.amountMinor} currency={row.currency} strike={row.status === 'voided'} />
+                        </span>
+                        <span className={`feed-status feed-status--${row.status}`}>
+                          {kind === 'pay' ? (row.status === 'voided' ? 'Voided' : 'Paid') : row.status === 'draft' ? 'Draft' : row.status === 'voided' ? 'Voided' : 'Approved'}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Reveal>
+        </div>
 
-        <SectionCard
-          title="Recent payments"
-          action={<Button size="small" endIcon={<ChevronRightRoundedIcon />} onClick={() => navigate('/payments')}>All payments</Button>}
-          className="dashboard__recent-pay"
-          flush
-        >
-          {!data ? <div className="dashboard__pad"><Skeleton height={160} /></div> : data.recentPayments.length === 0 ? (
-            <EmptyState compact title="No payments recorded yet" />
-          ) : (
-            <ul className="list-rows">
-              {data.recentPayments.map((p) => (
-                <li key={p.id} className="list-rows__item">
-                  <button type="button" className="list-rows__main" onClick={() => quick.viewPayment(p.id)}>
-                    <span className="list-rows__title">{p.employeeName}</span>
-                    <span className="list-rows__sub">{formatDate(p.date)} · <span className="mono">{p.id}</span></span>
-                  </button>
-                  {p.status === 'voided' && <StatusChip status="voided" />}
-                  <Money minor={p.amountMinor} currency={p.currency} strike={p.status === 'voided'} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </SectionCard>
+        <div className="dashboard__col dashboard__col--side">
+          <Reveal i={1} className="panel owed">
+            <div className="section-head">
+              <h2>Owed to crew</h2>
+              <button type="button" className="section-head__link" onClick={() => navigate('/payments?tab=balances')}>See all</button>
+            </div>
+            <p className="owed__total num">
+              {s ? <CountUp value={s.outstandingMinor} format={(v) => formatMoney(Math.round(v))} /> : <Skeleton width={160} />}
+            </p>
+            <p className="owed__sub">
+              {data ? (data.balances.length ? `${data.balances.length} ${data.balances.length === 1 ? 'person' : 'people'} waiting · oldest first when you pay` : 'Everyone is paid up') : ''}
+            </p>
+            {data && data.balances.length > 0 && (
+              <ul className="row-list owed__list">
+                {data.balances.slice(0, 4).map((b) => (
+                  <li key={b.id} className="row-list__item owed__row">
+                    <button type="button" className="owed__person" onClick={() => navigate(`/employees/${b.id}`)}>
+                      <PersonAvatar name={b.fullName} id={b.id} size={38} />
+                      <span className="row-list__main">
+                        <span className="row-list__title">{b.fullName}</span>
+                        <span className="row-list__sub owed__meta">{b.unpaidCount} unpaid · since {dayjs(b.oldestUnpaid).format('D MMM')}</span>
+                        <span className="row-list__sub owed__meta-phone"><Money minor={b.outstandingMinor} tone="owed" /> · {b.unpaidCount} unpaid</span>
+                      </span>
+                    </button>
+                    <span className="owed__amount"><Money minor={b.outstandingMinor} tone="owed" /></span>
+                    {canPay && (
+                      <Button size="small" variant="contained" className="owed__pay" onClick={() => quick.recordPayment({ employeeId: b.id })} aria-label={`Pay ${b.fullName}`}>
+                        Pay
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Reveal>
 
-        <SectionCard title="Quick actions" className="dashboard__quick">
-          <div className="quick-actions">
-            {can('employees:write') && <Button variant="outlined" startIcon={<PersonAddAltOutlinedIcon />} onClick={() => quick.addEmployee()}>Add employee</Button>}
-            {canWork && <Button variant="outlined" startIcon={<EventNoteOutlinedIcon />} onClick={() => quick.recordWork()}>Record daily work</Button>}
-            {canWork && <Button variant="outlined" startIcon={<GroupsOutlinedIcon />} onClick={() => navigate('/work/crew')}>Crew entry</Button>}
-            {canPay && <Button variant="outlined" startIcon={<PaymentsOutlinedIcon />} onClick={() => quick.recordPayment()}>Record payment</Button>}
-            {can('projects:write') && <Button variant="outlined" startIcon={<AddLocationAltOutlinedIcon />} onClick={() => quick.addProject()}>New project</Button>}
-            <Button variant="outlined" startIcon={<AssessmentOutlinedIcon />} onClick={() => navigate('/reports')}>View reports</Button>
-          </div>
-          {(canWork || canPay) && (
-            <Typography variant="caption" className="text-muted" component="p" sx={{ mt: 1.5 }}>
-              Shortcuts: press <kbd>W</kbd> to record work, <kbd>P</kbd> to record a payment.
-            </Typography>
-          )}
-        </SectionCard>
+          <Reveal i={3} className="panel figures">
+            <div className="section-head">
+              <h2>Totals</h2>
+              <PeriodChip value={period} onChange={setPeriod} exclude={['custom', 'all']} />
+            </div>
+            <dl className="figures__list">
+              <ButtonBase component="div" role="link" tabIndex={0} className="figures__row" onClick={() => navigate('/reports?report=financial-summary')}>
+                <dt>Earned</dt>
+                <dd className="num">{s ? <CountUp value={s.earningsMinor} format={(v) => formatMoney(Math.round(v))} /> : <Skeleton width={90} />}</dd>
+                <ChevronRightRoundedIcon fontSize="small" />
+              </ButtonBase>
+              <ButtonBase component="div" role="link" tabIndex={0} className="figures__row" onClick={() => navigate('/payments')}>
+                <dt>Paid out</dt>
+                <dd className="num">{s ? <CountUp value={s.paymentsMinor} format={(v) => formatMoney(Math.round(v))} /> : <Skeleton width={90} />}</dd>
+                <ChevronRightRoundedIcon fontSize="small" />
+              </ButtonBase>
+              <ButtonBase component="div" role="link" tabIndex={0} className="figures__row" onClick={() => navigate('/reports?report=attendance-periodic')}>
+                <dt>Workdays</dt>
+                <dd className="num">{s ? <CountUp value={s.workdays} /> : <Skeleton width={40} />}</dd>
+                <ChevronRightRoundedIcon fontSize="small" />
+              </ButtonBase>
+              <ButtonBase component="div" role="link" tabIndex={0} className="figures__row" onClick={() => navigate('/projects')}>
+                <dt>Active projects</dt>
+                <dd className="num">{s ? s.activeProjects : <Skeleton width={30} />}</dd>
+                <ChevronRightRoundedIcon fontSize="small" />
+              </ButtonBase>
+            </dl>
+          </Reveal>
+        </div>
       </div>
     </div>
   );

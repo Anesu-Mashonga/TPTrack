@@ -6,6 +6,7 @@ $bp-md: 900px;
 $bp-lg: 1200px;
 $bp-xl: 1536px;
 
+// 4/8-point spacing scale.
 $space-1: 4px;
 $space-2: 8px;
 $space-3: 12px;
@@ -13,19 +14,25 @@ $space-4: 16px;
 $space-5: 24px;
 $space-6: 32px;
 $space-7: 48px;
+$space-8: 64px;
 
-$radius-sm: 6px;
-$radius: 8px;
-$radius-lg: 12px;
+// Shape rule: containers 20, controls 12, chips/pills/avatars round.
+$radius-sm: 8px;
+$radius: 12px;
+$radius-lg: 20px;
+$radius-pill: 999px;
 
-$sidebar-width: 248px;
-$topbar-height: 60px;
-$bottomnav-height: 64px;
+$sidebar-width: 240px;
+$topbar-height: 64px;
+$bottomnav-height: 68px;
 
+// Z-index scale (documented, never ad hoc).
 $z-sticky: 10;
 $z-nav: 20;
+$z-fab: 30;
 
-$font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+$ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+$font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
 // Theme colour shortcuts (MUI CSS variables).
 $c-bg: var(--mui-palette-background-default);
@@ -38,6 +45,15 @@ $c-accent: var(--mui-palette-secondary-main);
 $c-hover: var(--mui-palette-action-hover);
 $c-selected: var(--mui-palette-action-selected);
 $c-subtle: var(--mui-palette-tp-subtle);
+$c-ink: var(--mui-palette-tp-ink);
+$c-ink-raised: var(--mui-palette-tp-inkRaised);
+$c-ink-text: var(--mui-palette-tp-inkText);
+$c-ink-muted: var(--mui-palette-tp-inkMuted);
+$c-lime: var(--mui-palette-tp-lime);
+$c-pill: var(--mui-palette-tp-pill);
+$c-pill-text: var(--mui-palette-tp-pillText);
+$c-owed: var(--mui-palette-tp-owed);
+$shadow: var(--mui-palette-tp-shadow);
 
 @mixin up($bp) {
   @media (min-width: $bp) {
@@ -62,8 +78,20 @@ $c-subtle: var(--mui-palette-tp-subtle);
   text-overflow: ellipsis;
 }
 
+// Content surface: white card on the cool grey page, separated by a soft tinted shadow
+// rather than a border in light mode; a quiet raised panel in dark mode.
 @mixin surface {
   background: $c-paper;
-  border: 1px solid $c-divider;
   border-radius: $radius-lg;
+  box-shadow: $shadow;
+}
+
+// Pressable surface feedback: a physical push on tap.
+@mixin pressable {
+  cursor: pointer;
+  transition: transform 140ms $ease-out, background-color 150ms ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
 }

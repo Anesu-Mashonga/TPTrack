@@ -162,7 +162,7 @@ export function buildSeedBusinessData(today = dayjs()) {
           currency,
           method: pick(METHODS),
           transactionRef: '',
-          notes: amount < owed ? 'Part payment — balance carried forward' : 'Weekly settlement',
+          notes: amount < owed ? 'Part payment, balance carried forward' : 'Weekly settlement',
           status: 'completed',
           createdBy: ADMIN,
           createdAt: stamp(date, 10, Math.floor(rand() * 59)),

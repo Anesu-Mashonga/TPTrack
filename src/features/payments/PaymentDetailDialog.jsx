@@ -94,7 +94,7 @@ function AllocationEditor({ payment, allocations, onDone, onCancel }) {
             {rows.map((r) => (
               <TableRow key={r.id}>
                 <TableCell>{formatDate(r.date)}</TableCell>
-                <TableCell><div className="alloc-editor__desc">{r.place} — {r.description}</div><span className="mono text-muted">{r.id}</span></TableCell>
+                <TableCell><div className="alloc-editor__desc">{r.place}: {r.description}</div><span className="mono text-muted">{r.id}</span></TableCell>
                 <TableCell align="right"><Money minor={r.available} currency={payment.currency} /></TableCell>
                 <TableCell align="right">
                   <TextField
@@ -219,7 +219,7 @@ export default function PaymentDetailDialog({ open, onClose, paymentId }) {
                         <TableRow key={a.id}>
                           <TableCell>{formatDate(a.workDate)}</TableCell>
                           <TableCell className="mono">{a.workRecordId}</TableCell>
-                          <TableCell>{a.projectName || a.location} — {a.description}</TableCell>
+                          <TableCell>{a.projectName || a.location}: {a.description}</TableCell>
                           <TableCell align="right"><Money minor={a.amountMinor} currency={p.currency} /></TableCell>
                           <TableCell align="right"><Money minor={a.recordAmountMinor} currency={p.currency} /></TableCell>
                         </TableRow>

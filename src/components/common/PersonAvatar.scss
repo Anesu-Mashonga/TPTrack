@@ -1,0 +1,43 @@
+.person-avatar {
+  --avatar-size: 40px;
+  --hue: #5b7bd5;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: 50%;
+  font-size: calc(var(--avatar-size) * 0.36);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  user-select: none;
+  color: color-mix(in srgb, var(--hue) 70%, var(--mui-palette-text-primary));
+  background: color-mix(in srgb, var(--hue) 20%, var(--mui-palette-background-paper));
+
+  &--t0 { --hue: #4f74d9; }
+  &--t1 { --hue: #1f9a8a; }
+  &--t2 { --hue: #c7802a; }
+  &--t3 { --hue: #c9566f; }
+  &--t4 { --hue: #8466cf; }
+  &--t5 { --hue: #4f9a37; }
+
+  // Status rings (always paired with a text label or icon elsewhere).
+  &--present,
+  &--draft,
+  &--none {
+    outline-offset: 2px;
+  }
+
+  &--present {
+    outline: 2px solid var(--mui-palette-tp-lime);
+  }
+
+  &--draft {
+    outline: 2px dashed var(--mui-palette-warning-main);
+  }
+
+  &--none {
+    outline: 2px dashed color-mix(in srgb, var(--mui-palette-tp-inkMuted) 70%, transparent);
+  }
+}

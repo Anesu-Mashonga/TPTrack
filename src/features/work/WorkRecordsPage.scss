@@ -1,26 +1,37 @@
 .work-page {
   &__tabs {
     margin-bottom: $space-4;
-    border-bottom: 1px solid $c-divider;
   }
 
   &__totals {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: $space-2 $space-5;
-    margin-bottom: $space-3;
-    font-size: 0.875rem;
-    color: $c-text-2;
+    gap: $space-2;
 
-    strong {
-      color: $c-text;
-      font-weight: 600;
+    .summary-strip {
+      flex: 1;
+      min-width: 0;
+    }
+
+    @include down($bp-md) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+
+      .summary-strip {
+        margin-bottom: $space-2;
+      }
     }
   }
 
-  &__bulk {
-    margin-left: auto !important;
+  &__select {
+    flex-shrink: 0;
+    margin-bottom: $space-4 !important;
+    align-self: flex-start;
+
+    @include down($bp-md) {
+      margin-bottom: $space-3 !important;
+    }
   }
 
   &__summary-bar {
@@ -29,11 +40,5 @@
     align-items: center;
     gap: $space-3;
     margin-bottom: $space-3;
-
-    .MuiToggleButton-root {
-      text-transform: none;
-      font-weight: 600;
-      padding: 4px 14px;
-    }
   }
 }

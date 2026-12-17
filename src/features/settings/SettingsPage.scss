@@ -1,7 +1,6 @@
 .settings {
   &__tabs {
     margin-bottom: $space-5;
-    border-bottom: 1px solid $c-divider;
   }
 
   &__body {
@@ -23,6 +22,7 @@
 
   &__actions {
     position: sticky;
+    z-index: $z-sticky;
     bottom: $space-4;
     display: flex;
     justify-content: flex-end;

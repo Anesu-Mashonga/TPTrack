@@ -57,7 +57,7 @@ export default function ProjectFormDialog({ open, onClose, project, onSaved }) {
       pending={saving}
     >
       <div className="form-grid">
-        <TextField className="span-2" label="Project name" required autoFocus {...bind('name', { helper: 'e.g. Ruwa subdivision — 120 stands' })} />
+        <TextField className="span-2" label="Project name" required autoFocus {...bind('name', { helper: 'e.g. Ruwa subdivision, 120 stands' })} />
         <TextField label="Client (optional)" {...bind('clientName')} />
         <TextField label="Site location / address" required {...bind('siteLocation')} />
         <TextField className="span-2" label="Description (optional)" multiline minRows={2} {...bind('description')} />

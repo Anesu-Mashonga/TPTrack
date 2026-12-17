@@ -12,8 +12,12 @@ import SelectField from '@/components/common/SelectField';
 import EntityAutocomplete from '@/components/common/EntityAutocomplete';
 import DataTable from '@/components/common/DataTable';
 import StatusChip from '@/components/common/StatusChip';
+import PersonAvatar from '@/components/common/PersonAvatar';
 import Money from '@/components/common/Money';
 import ErrorState from '@/components/common/ErrorState';
+import SummaryStrip from '@/components/common/SummaryStrip';
+import SelectionBar, { SelectionAction } from '@/components/common/SelectionBar';
+import { useIsMobile } from '@/hooks/useMediaQuery';
 import { useApi, useMutation } from '@/hooks/useApi';
 import { useDebounced } from '@/hooks/useDebounced';
 import { usePeriod } from '@/hooks/usePeriod';
@@ -24,7 +28,7 @@ import { useNotify } from '@/context/NotifyContext';
 import { useConfirm } from '@/context/ConfirmContext';
 import { useAuth } from '@/context/AuthContext';
 import { WORK_STATUSES } from '@/domain/constants';
-import { makePeriod } from '@/domain/dates';
+import { makePeriod, dayjs, todayISO } from '@/domain/dates';
 import { countWorkdays } from '@/domain/attendance';
 import './WorkRecordsPage.scss';
 
@@ -48,12 +52,8 @@ function AttendanceSummary({ filters }) {
           <ToggleButton value="week">Weekly</ToggleButton>
           <ToggleButton value="month">Monthly</ToggleButton>
         </ToggleButtonGroup>
-        {q.data && (
-          <Typography variant="body2" className="text-muted">
-            {q.data.summary.map((s) => `${s.label}: ${s.type === 'money' ? formatMoney(s.value) : s.value}`).join(' · ')}
-          </Typography>
-        )}
       </div>
+      {q.data && <SummaryStrip items={q.data.summary.map((s) => ({ label: s.label, value: s.type === 'money' ? formatMoney(s.value) : s.value }))} />}
       {q.error ? <ErrorState error={q.error} onRetry={q.reload} /> : (
         <DataTable
           columns={columns}
@@ -71,6 +71,13 @@ function AttendanceSummary({ filters }) {
   );
 }
 
+function dayLabel(date, rows) {
+  const today = todayISO();
+  const name = date === today ? 'Today' : date === dayjs(today).subtract(1, 'day').format('YYYY-MM-DD') ? 'Yesterday' : dayjs(date).format('ddd D MMM');
+  const people = new Set(rows.map((r) => r.employeeId)).size;
+  return `${name} · ${people} ${people === 1 ? 'person' : 'people'}`;
+}
+
 export default function WorkRecordsPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -80,6 +87,8 @@ export default function WorkRecordsPage() {
   const confirm = useConfirm();
   const { can } = useAuth();
   const canWrite = can('work:write');
+  const mobile = useIsMobile();
+  const [selecting, setSelecting] = useState(false);
 
   const [tab, setTab] = useState(params.get('tab') === 'attendance' ? 'attendance' : 'records');
   const [search, setSearch] = useState('');
@@ -141,6 +150,7 @@ export default function WorkRecordsPage() {
     try {
       const res = await workApi.approveWorkRecords(ids);
       setSelected([]);
+      setSelecting(false);
       notify.success(`${res.count} record${res.count === 1 ? '' : 's'} approved`);
     } catch (err) {
       notify.error(err);
@@ -148,16 +158,19 @@ export default function WorkRecordsPage() {
   });
 
   const columns = [
-    { id: 'date', label: 'Date', render: (r) => formatDate(r.date), mobile: 'meta', width: 120 },
+    { id: 'date', label: 'Date', render: (r) => formatDate(r.date), mobile: 'hidden', width: 120 },
     {
       id: 'employeeName',
       label: 'Employee',
       mobile: 'title',
       render: (r) => (
-        <div className="cell-stack">
-          <span className="cell-stack__main">{r.employeeName}</span>
-          <span className="cell-stack__sub mono">{r.id}</span>
-        </div>
+        <span className="cell-person">
+          <span className="cell-person__avatar"><PersonAvatar name={r.employeeName} id={r.employeeId} size={32} /></span>
+          <span className="cell-stack">
+            <span className="cell-stack__main">{r.employeeName}</span>
+            <span className="cell-stack__sub mono">{r.id}</span>
+          </span>
+        </span>
       ),
     },
     {
@@ -173,9 +186,9 @@ export default function WorkRecordsPage() {
       ),
     },
     { id: 'description', label: 'Work', hideBelow: 'lg', mobile: 'hidden', render: (r) => <span className="cell-clamp">{r.description}</span> },
-    { id: 'hoursWorked', label: 'Hours', align: 'right', hideBelow: 'lg', mobile: 'hidden', render: (r) => (r.hoursWorked ? <span title={`${formatTime(r.startTime)}–${formatTime(r.endTime)}`}>{r.hoursWorked}</span> : '—') },
+    { id: 'hoursWorked', label: 'Hours', align: 'right', hideBelow: 'lg', mobile: 'hidden', render: (r) => (r.hoursWorked ? <span title={`${formatTime(r.startTime)} to ${formatTime(r.endTime)}`}>{r.hoursWorked}</span> : '-') },
     { id: 'amountMinor', label: 'Agreed', align: 'right', mobile: 'end', render: (r) => <Money minor={r.amountMinor} currency={r.currency} strike={r.status === 'voided'} /> },
-    { id: 'paymentState', label: 'Payment', hideBelow: 'md', mobile: 'hidden', render: (r) => (r.paymentState ? <StatusChip status={r.paymentState} /> : '—') },
+    { id: 'paymentState', label: 'Payment', hideBelow: 'md', mobile: 'hidden', render: (r) => (r.paymentState ? <StatusChip status={r.paymentState} /> : '-') },
     { id: 'status', label: 'Status', mobile: 'end', render: (r) => <StatusChip status={r.status} /> },
   ];
 
@@ -184,7 +197,7 @@ export default function WorkRecordsPage() {
       <PageHeader
         title="Daily work"
         subtitle="Attendance, assignments and agreed payments. Only approved records count."
-        actions={canWrite && (
+        actions={canWrite && !mobile && (
           <>
             <Button variant="outlined" startIcon={<GroupsOutlinedIcon />} onClick={() => navigate('/work/crew')}>Crew entry</Button>
             <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => quick.recordWork({ employeeId: employeeId || '', projectId: projectId || '' })}>Record work</Button>
@@ -193,8 +206,8 @@ export default function WorkRecordsPage() {
       />
 
       <Tabs value={tab} onChange={(_, v) => setTab(v)} className="work-page__tabs">
-        <Tab value="records" label="Work records" />
-        <Tab value="attendance" label="Attendance summary" />
+        <Tab value="records" label="Records" />
+        <Tab value="attendance" label="Attendance" />
       </Tabs>
 
       <FilterBar
@@ -222,18 +235,25 @@ export default function WorkRecordsPage() {
         <>
           {totals && (
             <div className="work-page__totals">
-              <span><strong className="num">{totals.count}</strong> records</span>
-              <span><strong className="num">{totals.workdays}</strong> workdays</span>
-              <span>Approved earnings <strong><Money minor={totals.earned} /></strong></span>
-              <span>Still owed <strong><Money minor={totals.owed} tone={totals.owed ? 'owed' : undefined} /></strong></span>
-              {canWrite && selected.length > 0 && (
-                <Button size="small" variant="contained" color="success" startIcon={<DoneAllRoundedIcon />} onClick={() => approve(selected)} disabled={approving} className="work-page__bulk">
-                  Approve {selected.length} selected
-                </Button>
-              )}
-              {canWrite && !selected.length && totals.drafts > 0 && (
-                <Button size="small" onClick={() => setSelected(rows.filter((r) => r.status === 'draft').map((r) => r.id))} className="work-page__bulk">
-                  Select all {totals.drafts} drafts
+              <SummaryStrip
+                items={[
+                  { label: 'Records', value: totals.count },
+                  { label: 'Workdays', value: totals.workdays },
+                  { label: 'Earned', value: <Money minor={totals.earned} /> },
+                  { label: 'Owed', value: <Money minor={totals.owed} />, tone: totals.owed ? 'owed' : undefined },
+                ]}
+              />
+              {canWrite && totals.drafts > 0 && (
+                <Button
+                  size="small"
+                  className="work-page__select"
+                  startIcon={<DoneAllRoundedIcon />}
+                  onClick={() => {
+                    setSelecting(true);
+                    setSelected(rows.filter((r) => r.status === 'draft').map((r) => r.id));
+                  }}
+                >
+                  Select {totals.drafts} draft{totals.drafts === 1 ? '' : 's'}
                 </Button>
               )}
             </div>
@@ -245,8 +265,10 @@ export default function WorkRecordsPage() {
               loading={q.loading}
               onRowClick={(r) => quick.editWork(r.id)}
               defaultSort={{ id: 'date', direction: 'desc' }}
-              selectable={canWrite}
+              selectable={canWrite && (!mobile || selecting)}
               selected={selected}
+              avatar={(r) => ({ name: r.employeeName, id: r.employeeId })}
+              group={{ sortId: 'date', key: (r) => r.date, label: dayLabel }}
               onSelectedChange={setSelected}
               isRowSelectable={(r) => r.status === 'draft'}
               rowClassName={(r) => (r.status === 'voided' ? 'row--muted' : '')}
@@ -257,6 +279,16 @@ export default function WorkRecordsPage() {
             />
           )}
         </>
+      )}
+
+      {canWrite && (
+        <SelectionBar
+          count={selected.length}
+          label={`${selected.length} draft${selected.length === 1 ? '' : 's'} selected`}
+          onClear={() => { setSelected([]); setSelecting(false); }}
+        >
+          <SelectionAction startIcon={<DoneAllRoundedIcon />} onClick={() => approve(selected)} disabled={approving}>Approve</SelectionAction>
+        </SelectionBar>
       )}
     </div>
   );

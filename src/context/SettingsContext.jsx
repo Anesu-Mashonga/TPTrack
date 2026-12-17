@@ -20,10 +20,10 @@ export function SettingsProvider({ children }) {
       currency: settings.currency,
       reload,
       formatMoney: (minor, currency = settings.currency, opts) => fmtMoney(minor, currency, opts),
-      formatDate: (iso) => (iso ? dayjs(iso).format(settings.dateFormat) : '—'),
-      formatDateShort: (iso) => (iso ? dayjs(iso).format(settings.dateFormat.replace(/[\s/-]?YYYY|YYYY[\s/-]?/, '')) : '—'),
-      formatTime: (hhmm) => (hhmm ? dayjs(`2000-01-01T${hhmm}`).format(timeFmt) : '—'),
-      formatDateTime: (iso) => (iso ? dayjs(iso).format(`${settings.dateFormat} ${timeFmt}`) : '—'),
+      formatDate: (iso) => (iso ? dayjs(iso).format(settings.dateFormat) : '-'),
+      formatDateShort: (iso) => (iso ? dayjs(iso).format(settings.dateFormat.replace(/[\s/-]?YYYY|YYYY[\s/-]?/, '')) : '-'),
+      formatTime: (hhmm) => (hhmm ? dayjs(`2000-01-01T${hhmm}`).format(timeFmt) : '-'),
+      formatDateTime: (iso) => (iso ? dayjs(iso).format(`${settings.dateFormat} ${timeFmt}`) : '-'),
     };
   }, [settings, reload]);
 

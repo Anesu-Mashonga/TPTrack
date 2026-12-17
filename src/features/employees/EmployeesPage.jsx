@@ -8,6 +8,7 @@ import FilterBar from '@/components/common/FilterBar';
 import SelectField from '@/components/common/SelectField';
 import DataTable from '@/components/common/DataTable';
 import StatusChip from '@/components/common/StatusChip';
+import PersonAvatar from '@/components/common/PersonAvatar';
 import Money from '@/components/common/Money';
 import ErrorState from '@/components/common/ErrorState';
 import { useApi } from '@/hooks/useApi';
@@ -34,10 +35,13 @@ export default function EmployeesPage() {
       label: 'Employee',
       mobile: 'title',
       render: (e) => (
-        <div className="cell-stack">
-          <span className="cell-stack__main">{e.fullName}</span>
-          <span className="cell-stack__sub mono">{e.id}</span>
-        </div>
+        <span className="cell-person">
+          <span className="cell-person__avatar"><PersonAvatar name={e.fullName} id={e.id} size={36} /></span>
+          <span className="cell-stack">
+            <span className="cell-stack__main">{e.fullName}</span>
+            <span className="cell-stack__sub mono">{e.id}</span>
+          </span>
+        </span>
       ),
     },
     { id: 'occupation', label: 'Occupation', mobile: 'subtitle' },
@@ -46,7 +50,8 @@ export default function EmployeesPage() {
     { id: 'daysThisMonth', label: 'Days this month', align: 'right', mobile: 'meta', mobileLabel: 'This month', render: (e) => <span className="num">{e.daysThisMonth}</span> },
     { id: 'lastWorkedOn', label: 'Last worked', hideBelow: 'md', mobile: 'meta', mobileLabel: 'Last worked', render: (e) => (e.lastWorkedOn ? formatDate(e.lastWorkedOn) : 'Never') },
     { id: 'outstandingMinor', label: 'Owed', align: 'right', mobile: 'end', render: (e) => <Money minor={e.outstandingMinor} tone={e.outstandingMinor > 0 ? 'owed' : 'muted'} /> },
-    { id: 'status', label: 'Status', mobile: 'end', render: (e) => <StatusChip status={e.status} /> },
+    { id: 'status', label: 'Status', mobile: 'hidden', render: (e) => <StatusChip status={e.status} /> },
+    { id: 'statusPhone', label: '', phoneOnly: true, mobile: 'end', render: (e) => e.status !== 'active' && <StatusChip status={e.status} /> },
   ];
 
   const activeCount = [status !== 'active', employmentType !== 'all'].filter(Boolean).length;
@@ -79,6 +84,7 @@ export default function EmployeesPage() {
           loading={q.loading}
           onRowClick={(e) => navigate(`/employees/${e.id}`)}
           defaultSort={{ id: 'fullName', direction: 'asc' }}
+          avatar={(e) => ({ name: e.fullName, id: e.id })}
           emptyTitle={debounced || activeCount ? 'No employees match' : 'No employees yet'}
           emptyMessage={debounced || activeCount ? 'Try a different search or clear the filters.' : 'Add your first field worker to start recording work.'}
           emptyAction={can('employees:write') && !debounced && !activeCount && <Button variant="contained" onClick={() => quick.addEmployee()}>Add employee</Button>}

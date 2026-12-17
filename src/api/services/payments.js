@@ -18,7 +18,7 @@ function decorate(s, payments) {
     return {
       ...p,
       employeeName: fullName(employees.get(p.employeeId)),
-      createdByName: users.get(p.createdBy)?.name ?? '—',
+      createdByName: users.get(p.createdBy)?.name ?? '-',
       allocatedMinor: a,
       unallocatedMinor: p.status === 'completed' ? p.amountMinor - a : 0,
     };

@@ -110,7 +110,7 @@ export default function ProjectDetailPage() {
               </>
             )}
             {canEdit && <Button variant="outlined" startIcon={<EditOutlinedIcon />} onClick={() => quick.editProject(p)}>Edit</Button>}
-            {canEdit && <Button variant="outlined" onClick={(e) => setMenuEl(e.currentTarget)} aria-label="More actions" sx={{ minWidth: 0, px: 1 }}><MoreVertRoundedIcon /></Button>}
+            {canEdit && <Button variant="outlined" className="page-header__icon-action" onClick={(e) => setMenuEl(e.currentTarget)} aria-label="More actions" sx={{ minWidth: 0, px: 1 }}><MoreVertRoundedIcon /></Button>}
             <Menu anchorEl={menuEl} open={Boolean(menuEl)} onClose={() => setMenuEl(null)}>
               {p.status === 'active' && <MenuItem onClick={() => changeStatus('completed')}><ListItemIcon><TaskAltRoundedIcon fontSize="small" /></ListItemIcon>Mark as completed</MenuItem>}
               {p.status !== 'archived' && <MenuItem onClick={() => changeStatus('archived')}><ListItemIcon><ArchiveOutlinedIcon fontSize="small" /></ListItemIcon>Archive</MenuItem>}
@@ -125,7 +125,7 @@ export default function ProjectDetailPage() {
         <StatCard label="Labour cost" value={<Money minor={stats.labourCostMinor} currency={currency} />} hint="Approved work, all time" tone="primary" />
         <StatCard label="Employee workdays" value={stats.workdays} />
         <StatCard label="Employees involved" value={stats.employeeCount} />
-        <StatCard label="Last activity" value={stats.lastActivity ? formatDate(stats.lastActivity) : '—'} hint={`${stats.recordCount} approved records`} />
+        <StatCard label="Last activity" value={stats.lastActivity ? formatDate(stats.lastActivity) : '-'} hint={`${stats.recordCount} approved records`} />
       </StatGrid>
 
       <div className="project-detail__body">

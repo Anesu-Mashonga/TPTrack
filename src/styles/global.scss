@@ -9,6 +9,13 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+  font-feature-settings: 'ss01' 1, 'cv11' 1;
+}
+
+::selection {
+  background: color-mix(in srgb, #{$c-lime} 70%, transparent);
+  color: #14171c;
 }
 
 // Figures line up in tables and stat cards.
@@ -18,12 +25,13 @@ body {
 }
 
 a {
-  color: $c-primary;
-  text-decoration: none;
-  text-underline-offset: 2px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
 
   &:hover {
-    text-decoration: underline;
+    text-decoration-color: currentColor;
   }
 }
 
@@ -31,7 +39,23 @@ a {
   white-space: nowrap;
   font-family: $font-mono;
   font-size: 0.85em;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+}
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  border: 1px solid $c-divider;
+  border-bottom-width: 2px;
+  font-family: $font-mono;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: $c-text;
+  background: $c-paper;
 }
 
 .text-muted {
@@ -40,12 +64,12 @@ a {
 
 // Keyboard focus is always visible; mouse focus stays quiet.
 :focus-visible {
-  outline: 2px solid $c-primary;
+  outline: 2px solid var(--mui-palette-text-primary);
   outline-offset: 2px;
 }
 
 .MuiButtonBase-root:focus-visible {
-  outline: 2px solid $c-primary;
+  outline: 2px solid var(--mui-palette-text-primary);
   outline-offset: 2px;
 }
 
@@ -61,6 +85,7 @@ a {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -98,18 +123,16 @@ a {
 }
 
 .form-section-title {
-  margin: $space-2 0 0;
-  font-size: 0.75rem;
+  margin: $space-3 0 0;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: $c-text-2;
+  color: $c-text;
 }
 
 .detail-list {
   display: grid;
   grid-template-columns: minmax(120px, 40%) 1fr;
-  gap: $space-2 $space-4;
+  gap: $space-3 $space-4;
   margin: 0;
 
   dt {
@@ -124,8 +147,12 @@ a {
   }
 }
 
+.money {
+  white-space: nowrap;
+}
+
 .money--owed {
-  color: var(--mui-palette-warning-main);
+  color: $c-owed;
   font-weight: 600;
 }
 
@@ -149,9 +176,16 @@ a {
   }
 
   &__sub {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: $c-text-2;
   }
+}
+
+.cell-person {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-width: 0;
 }
 
 .cell-clamp {
@@ -160,4 +194,117 @@ a {
   -webkit-box-orient: vertical;
   overflow: hidden;
   max-width: 280px;
+}
+
+// Tappable list rows used in cards across the app (dashboard, profiles, details).
+.row-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-3 $space-4;
+    min-height: 60px;
+    border-radius: 14px;
+    transition: background-color 150ms ease;
+
+    &--button {
+      @include pressable;
+      width: 100%;
+      border: 0;
+      background: none;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+
+      &:hover {
+        background: $c-subtle;
+      }
+    }
+  }
+
+  &__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  &__title {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    @include truncate;
+  }
+
+  &__sub {
+    font-size: 0.8125rem;
+    color: $c-text-2;
+    @include truncate;
+  }
+
+  &__end {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+    text-align: right;
+    font-weight: 600;
+  }
+}
+
+// Page entrance: content eases up slightly so a route change reads as a change.
+@keyframes tp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.page-enter {
+  animation: tp-rise 360ms $ease-out both;
+}
+
+// Section heading used outside cards (mobile-first: lists sit on the page, not in boxes).
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $space-3;
+  margin: 0 0 $space-3;
+
+  h2 {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+
+  &__link {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: $c-text-2;
+    text-decoration: none;
+    background: none;
+    border: 0;
+    padding: $space-1 0;
+    cursor: pointer;
+
+    &:hover {
+      color: $c-text;
+    }
+  }
+}
+
+.cell-person__avatar {
+  display: inline-flex;
+}
+
+// The phone list draws its own leading avatar.
+.data-card__title .cell-person__avatar {
+  display: none;
 }

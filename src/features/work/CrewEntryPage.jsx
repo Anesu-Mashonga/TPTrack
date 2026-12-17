@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Alert, Autocomplete, Button, Checkbox, Chip, FormControlLabel, Switch, TextField, Typography,
+  Alert, Autocomplete, Button, Checkbox, Chip, FormControlLabel, Switch, TextField,
 } from '@mui/material';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 import { workApi } from '@/api';
 import PageHeader from '@/components/common/PageHeader';
 import SectionCard from '@/components/common/SectionCard';
+import PersonAvatar from '@/components/common/PersonAvatar';
 import EntityAutocomplete from '@/components/common/EntityAutocomplete';
 import MoneyField from '@/components/common/MoneyField';
 import Money from '@/components/common/Money';
@@ -123,7 +124,7 @@ export default function CrewEntryPage() {
       />
 
       <div className="crew-page__layout">
-        <SectionCard title="1. Assignment" subtitle="Shared by everyone in this entry">
+        <SectionCard title="Assignment" subtitle="Shared by everyone in this entry">
           <div className="form-grid">
             <div className="crew-page__date">
               <TextField type="date" label="Work date" required {...bind('date')} slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: todayISO() } }} />
@@ -163,7 +164,7 @@ export default function CrewEntryPage() {
         </SectionCard>
 
         <SectionCard
-          title="2. Who worked"
+          title="Who worked"
           subtitle="Tick each employee and confirm the amount agreed with them"
           action={employees.options.length > 0 && <Button size="small" onClick={toggleAll}>{allChecked ? 'Clear all' : 'Select all'}</Button>}
           flush
@@ -186,8 +187,11 @@ export default function CrewEntryPage() {
                       control={<Checkbox checked={line.checked} onChange={(ev) => setLine(e.id, { checked: ev.target.checked })} />}
                       label={(
                         <span className="crew-list__name">
+                          <PersonAvatar name={e.fullName} id={e.id} size={36} />
+                          <span className="crew-list__text">
                           <span>{e.fullName}</span>
                           <small>{e.occupation}{e.workedToday && values.date === todayISO() ? ' · already recorded today' : ''}</small>
+                          </span>
                         </span>
                       )}
                     />
@@ -210,12 +214,14 @@ export default function CrewEntryPage() {
       </div>
 
       <div className="crew-page__footer">
-        <Typography variant="body2">
-          <strong>{chosen.length}</strong> employee{chosen.length === 1 ? '' : 's'} · total <strong><Money minor={total} /></strong>
-          {chosen.length > 0 && <span className="text-muted"> · avg {formatMoney(Math.round(total / chosen.length))}</span>}
-        </Typography>
+        <div className="crew-page__tally">
+          <span className="crew-page__tally-total num"><Money minor={total} /></span>
+          <span className="crew-page__tally-sub">
+            {chosen.length} {chosen.length === 1 ? 'person' : 'people'}{chosen.length > 0 ? ` · avg ${formatMoney(Math.round(total / chosen.length))}` : ''}
+          </span>
+        </div>
         <div className="crew-page__footer-actions">
-          <Button color="inherit" onClick={() => navigate('/work')}>Cancel</Button>
+          <Button className="crew-page__cancel" onClick={() => navigate('/work')}>Cancel</Button>
           <Button type="submit" variant="contained" disabled={saving || !chosen.length}>
             Save {chosen.length || ''} record{chosen.length === 1 ? '' : 's'}
           </Button>

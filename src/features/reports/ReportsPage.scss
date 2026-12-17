@@ -13,7 +13,7 @@
   &__picker {
     @include surface;
     position: sticky;
-    top: calc(#{$topbar-height} + #{$space-4});
+    top: $space-5;
     padding: $space-2;
   }
 
@@ -22,14 +22,12 @@
     line-height: 32px !important;
     font-size: 0.6875rem !important;
     font-weight: 600 !important;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   &__item {
     &.Mui-selected {
-      background: color-mix(in srgb, var(--mui-palette-primary-main) 11%, transparent) !important;
-      color: $c-primary;
+      background: $c-pill !important;
+      color: $c-pill-text;
 
       .MuiListItemText-primary {
         font-weight: 600;
@@ -125,12 +123,96 @@
     display: block;
     height: 100%;
     border-radius: 0 4px 4px 0;
-    background: var(--mui-palette-tp-chart);
+    background: var(--mui-palette-tp-chartPaper);
   }
 
   &__value {
     min-width: 64px;
     text-align: right;
     @include tabular;
+  }
+}
+
+.reports {
+  &__exports {
+    display: flex;
+    gap: $space-2;
+
+    .MuiButton-root {
+      background: $c-paper;
+      min-width: 0;
+    }
+
+    @include down($bp-md) {
+      .MuiButton-root {
+        min-height: 44px;
+        border-radius: $radius-pill;
+      }
+    }
+  }
+
+  &__picker-mobile {
+    @include surface;
+    width: 100%;
+    display: flex !important;
+    justify-content: space-between !important;
+    gap: $space-3;
+    padding: $space-3 $space-4 !important;
+    text-align: left;
+
+    svg {
+      color: $c-text-2;
+    }
+  }
+
+  &__picker-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__picker-group {
+    font-size: 0.75rem;
+    color: $c-text-2;
+  }
+
+  &__picker-title {
+    font-size: 1.0625rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+
+  &__sheet-group + &__sheet-group {
+    margin-top: $space-3;
+  }
+
+  &__sheet-label {
+    margin: 0 $space-2 $space-1;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $c-text-2;
+  }
+
+  &__sheet-item {
+    width: 100%;
+    display: flex !important;
+    justify-content: space-between !important;
+    min-height: 48px;
+    padding: 0 $space-3 !important;
+    border-radius: 14px !important;
+    font-size: 0.9375rem !important;
+    font-weight: 550 !important;
+    text-align: left;
+
+    &.is-active {
+      background: $c-pill;
+      color: $c-pill-text;
+    }
+  }
+}
+
+.reports__description {
+  @include down($bp-sm) {
+    display: none;
   }
 }
